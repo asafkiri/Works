@@ -44,7 +44,7 @@
 | 13 | התוקף של 60 שניות נבדק מול שעון הטלפון. שעון מקדים או טלפון שמתעורר לאט גורמים לזריקת התזכורת | `shopMessage` + ‏`showShopReminder` | בדיקה: *freshness uses server time…* | v80: לפי שעון השרת, ובמקרה של ספק מציגים. v81: תוקף 3 דקות (שרת) |
 | 14 | משימה אחת שנתקעת ב־Service Worker חוסמת את כל התזכורות שאחריה | `queueShop` | בדיקה: *a display task that never settles…* | תוקן v80 |
 | 15 | כפתורי "דחה" ו"לא מגיע" חסרים לפעמים, או לא חלים על משמרות חופפות | `shop-snooze-ui.js` ‏`render` | בדיקות: *exit controls appear for an open shift…*, *snooze and 'not coming' apply to every overlapping plan…* | תוקן v80/v81 |
-| 16 | התראה ישנה נשארה במגירה אחרי שהעובד כבר החתים (דוד ב־28.09) | `index.html` ‏`clockIn`/`confirmClockOut` | בדיקה: *a punch recorded on the terminal closes that employee's reminder…* | תוקן v81 |
+| 16 | התראה ישנה נשארה במגירה אחרי שהעובד כבר החתים (דוד ב־28.09) | `index.html` ‏`clockIn`/`clockOut` | בדיקה: *a punch recorded on the terminal closes that employee's reminder…* | תוקן v81 |
 | 17 | אין תיעוד אם התזכורת הגיעה לטלפון והוצגה. השרת יודע רק ש־Google קיבלה אותה | כל המסלול | — | v81: יומן קבלות בטלפון נשלח ליומני השרת. נפרס 28.09 |
 | 18 | כל כתיבה של יטבתה לזיכרון המקומי גרמה לשעון הנוכחות להירשם מחדש | `storage` listener | בדיקה: *storage writes by other apps…* | תוקן v80 |
 | 19 | (ממצא הסוכן הקודם) ב־v78 ההתראות כובו בזמן חידוש, וכישלון השאיר אותן כבויות | `performSync` (v78) | שתי בדיקות קיימות | תוקן v79. אומת שזה נכון, אבל זו לא הסיבה היחידה |

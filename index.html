@@ -868,7 +868,7 @@
 <!-- ============================ מסך התחברות ============================ -->
 <div id="authScreen" class="auth-screen">
   <div class="auth-box">
-    <div class="logo"><span class="dot"></span> שעון נוכחות <span style="font-size:11px;color:var(--muted);font-weight:700">v95</span></div>
+    <div class="logo"><span class="dot"></span> שעון נוכחות <span style="font-size:11px;color:var(--muted);font-weight:700">v96</span></div>
     <p class="lead" id="authLead">התחברות לחשבון המנהל</p>
     <div id="authErr" class="err"></div>
 
@@ -893,7 +893,7 @@
 <!-- ============================ אפליקציה ============================ -->
 <div id="app" class="hidden">
   <div class="topbar">
-    <div class="brand"><span class="dot"></span> שעון נוכחות <span style="font-size:10px;color:var(--muted);font-weight:700">v95</span></div>
+    <div class="brand"><span class="dot"></span> שעון נוכחות <span style="font-size:10px;color:var(--muted);font-weight:700">v96</span></div>
     <div class="topbar-actions">
       <div class="seg" id="viewTabs">
         <button id="tabConsole" class="on" onclick="showView('console')">קונסולת מנהל</button>
@@ -1587,19 +1587,6 @@
   </div>
 </div>
 
-<!-- ============================ מודאל: סיום משמרת ============================ -->
-<div id="noteModal" class="modal-bg">
-  <div class="modal">
-    <h3>סיום משמרת</h3>
-    <p class="who" id="noteWho"></p>
-    <p class="meta" style="margin:-4px 0 16px">לסיים את המשמרת ולהחתים יציאה?</p>
-    <div class="modal-actions">
-      <button class="btn line" onclick="cancelClockOut()">ביטול</button>
-      <button class="btn" onclick="confirmClockOut()">✓ סיים משמרת</button>
-    </div>
-  </div>
-</div>
-
 <!-- ============================ מודאל: עריכת שעות ============================ -->
 <div id="editModal" class="modal-bg">
   <div class="modal">
@@ -1716,10 +1703,10 @@
   </div>
 </div>
 
-<!-- ============================ מקלדת קוד החתמה (טרמינל) ============================ -->
+<!-- ============================ מקלדת קוד החתמה (טרמינל): כניסה וגם סיום משמרת ============================ -->
 <div id="clockPadModal" class="modal-bg">
   <div class="modal">
-    <h3 style="text-align:center">התחלת משמרת</h3>
+    <h3 style="text-align:center" id="padTitle">התחלת משמרת</h3>
     <p class="pad-who" id="padWho"></p>
     <div class="pad-dots" id="padDots">
       <span class="dot-cell"></span><span class="dot-cell"></span><span class="dot-cell"></span><span class="dot-cell"></span>
@@ -2069,7 +2056,6 @@ let employees = {};   // id -> {name, hourlyRate, active, openShiftId, createdAt
 let shifts    = {};   // id -> {employeeId, clockIn, clockOut, autoCloseFlag, employeeNote, managerFeedback, edited}
 let currentView = "console";
 let authMode = "login"; // "login" | "signup"
-let pendingClockOutEmp = null; // עובד שבתהליך סיום משמרת
 let editingShiftId = null;     // משמרת בעריכה (החתמה אמיתית)
 
 // --- סידור עבודה ---
@@ -4208,16 +4194,9 @@ function onEmployeeTap(empId){
   // אותה בדיקת "פתוחה באמת" כמו בתצוגת האריח — מצביע תקוע לא פותח מסך סיום
   const os = e.openShiftId ? shifts[e.openShiftId] : null;
   const live = !!(os && !os.clockOut);
-  if(live){
-    if(currentBreakOf(os)){ endBreak(empId); return; } // בהפסקה -> לחיצה מחזירה מההפסקה
-    // יש משמרת פתוחה -> סיום (ללא קוד, עם הערה אופציונלית)
-    pendingClockOutEmp = empId;
-    $("noteWho").textContent = e.name + " · סיום משמרת";
-    openModal("noteModal");
-  } else {
-    // כניסה -> דורש קוד החתמה
-    openClockPad(empId);
-  }
+  if(live && currentBreakOf(os)){ endBreak(empId); return; } // בהפסקה -> לחיצה מחזירה מההפסקה
+  // גם כניסה וגם סיום משמרת דורשים את קוד ההחתמה האישי של העובד
+  openClockPad(empId, live ? 'out' : 'in');
 }
 
 /* ---------- הפסקות בטרמינל ---------- */
@@ -4267,15 +4246,19 @@ function commitClock(updates, onOk){
     });
 }
 let clockPadEmpId=null;
+let clockPadKind=null;   // 'in' = התחלת משמרת, 'out' = סיום משמרת
 let clockPadBuf="";
-function openClockPad(empId){
+function openClockPad(empId, kind){
   const e=employees[empId]; if(!e) return;
+  const isOut = kind==='out';
   if(!clockPinOf(empId)){
-    uiAlert("לעובד "+e.name+" עדיין לא הוגדר קוד החתמה.\nהמנהל יכול להגדיר קוד בקונסולה (ניהול עובדים).");
+    uiAlert("לעובד "+e.name+" עדיין לא הוגדר קוד החתמה"+(isOut?", ובלי קוד אי אפשר לסיים את המשמרת":"")+".\nהמנהל יכול להגדיר קוד בקונסולה (ניהול עובדים).");
     return;
   }
   clockPadEmpId=empId;
+  clockPadKind=isOut?'out':'in';
   clockPadBuf="";
+  $("padTitle").textContent=isOut?"סיום משמרת":"התחלת משמרת";
   $("padWho").textContent=e.name;
   $("padErr").textContent="";
   updatePadDots();
@@ -4283,7 +4266,7 @@ function openClockPad(empId){
 }
 function closeClockPad(){
   closeModal("clockPadModal");
-  clockPadEmpId=null; clockPadBuf="";
+  clockPadEmpId=null; clockPadKind=null; clockPadBuf="";
 }
 function updatePadDots(){
   const cells=document.querySelectorAll("#padDots .dot-cell");
@@ -4306,9 +4289,10 @@ function keypadDelete(){
 function verifyClockPin(){
   const e=employees[clockPadEmpId]; if(!e){ closeClockPad(); return; }
   if(clockPadBuf===String(clockPinOf(clockPadEmpId))){
-    const id=clockPadEmpId;
+    const id=clockPadEmpId, kind=clockPadKind;
     closeClockPad();
-    clockIn(id);
+    if(kind==='out') clockOut(id);
+    else if(kind==='in') clockIn(id);
   } else {
     vibrate([40,40,40]);
     $("padErr").textContent="קוד שגוי, נסה שוב";
@@ -4364,25 +4348,19 @@ function clockIn(empId){
   });
 }
 
-// ביטול סיום משמרת — סוגר את המודאל ומשאיר את המשמרת פתוחה (ללא שמירה)
-function cancelClockOut(){
-  closeModal("noteModal");
-  pendingClockOutEmp = null;
-}
-
-function confirmClockOut(){
-  const empId = pendingClockOutEmp;
-  closeModal("noteModal");
-  if(!empId) return;
-  const emp = employees[empId];
+// סיום משמרת בטרמינל. נקרא רק מ-verifyClockPin, אחרי שהעובד הקליד את קוד ההחתמה שלו —
+// אין בטרמינל דרך אחרת לסגור משמרת.
+function clockOut(empId){
+  const emp = employees[empId]; if(!emp) return;
   const shiftId = emp.openShiftId;
-  if(!shiftId){ pendingClockOutEmp=null; return; }
+  const os    = shiftId ? shifts[shiftId] : null;
+  // המשמרת נסגרה בזמן שהמקלדת הייתה פתוחה (מכשיר אחר / סגירה אוטומטית) — לא דורסים את היציאה שנשמרה
+  if(!os || os.clockOut){ toast(emp.name+" כבר לא במשמרת"); return; }
   const name  = emp.name;
-  const os    = shifts[shiftId];
-  const cin   = os ? os.clockIn : null;
+  const cin   = os.clockIn;
   const outMs = Date.now();
-  const openBrk = os ? currentBreakOf(os) : null;
-  let brkMs = os ? breakMsOf(os) : 0;
+  const openBrk = currentBreakOf(os);
+  let brkMs = breakMsOf(os);
   if(openBrk) brkMs += (outMs - openBrk.start);
   // תוספת זמן סגירה: יציאה אחרי השעה שנקבעה נרשמת עם דקות נוספות
   const graceMin = closingGraceMinFor(outMs);
@@ -4399,7 +4377,6 @@ function confirmClockOut(){
     showClockSuccess({name, kind:'out', timeMs:finalOut, hours:hrs, graceMin});
     if(window.ShopNotifications) ShopNotifications.resolved(empId,"out").catch(()=>{});
   });
-  pendingClockOutEmp=null;
 }
 
 /* ---------- מסך הצלחה אחרי החתמה (טרמינל) ---------- */
