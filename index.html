@@ -38,6 +38,8 @@
     --primary:#0f6e66;      /* טורקיז - פעולה ראשית */
     --primary-d:#0b524c;    /* טורקיז כהה (hover) */
     --primary-soft:#e6f1ef; /* רקע טורקיז עדין */
+    --feature-green:#0a5854 linear-gradient(115deg,#0a5854,#107970);
+    --feature-blue:#233d60 linear-gradient(115deg,#233d60,#345c89);
     --primary-ring:rgba(15,110,102,.16);
     --live:#e0930f;         /* ענבר - "במשמרת" */
     --live-d:#a6700a;
@@ -165,8 +167,8 @@
     min-height:100px;padding:18px 22px;gap:17px;border:0;border-radius:20px;
     color:#fff;box-shadow:0 3px 9px rgba(20,33,48,.12)
   }
-  .home-main .home-schedule{background:linear-gradient(115deg,#0a5854,#107970)}
-  .home-main .home-pay{background:linear-gradient(115deg,#233d60,#345c89)}
+  .home-main .home-schedule{background:var(--feature-green)}
+  .home-main .home-pay{background:var(--feature-blue)}
   .home-main .folder .f-ico{width:60px;height:60px;border-radius:17px;background:rgba(255,255,255,.15);color:inherit}
   .home-main svg{display:block;width:33px;height:33px}
   .home-main .folder .f-title{font-size:clamp(21px,5.6vw,26px);font-weight:800;line-height:1.25;color:inherit}
@@ -752,10 +754,13 @@
   /* ---------- שכר ותשלומים: סיכום ברור לצוות ולכל עובד ---------- */
   .team-sum{padding:18px 18px 0}
   .team-sum .ts-scope,.team-sum .ts-note,.pay-list-help{font-size:13px;color:var(--ink-soft);line-height:1.5;margin:0 0 10px}
-  .team-sum .ts-main{font-size:17px;font-weight:750}
+  .team-sum .ts-main{
+    background:var(--feature-blue);color:#fff;border-radius:15px;padding:14px 17px;margin-bottom:10px;
+    font-size:17px;font-weight:750;line-height:1.4
+  }
   .team-sum .ts-amount{display:block;text-align:right;font-size:clamp(30px,8vw,37px);font-weight:800;line-height:1.15;letter-spacing:-.02em;margin-top:4px}
   .team-sum bdi,.pay-emp-card bdi{font-variant-numeric:tabular-nums;white-space:nowrap}
-  .team-sum .ts-result{background:var(--primary-soft);color:var(--primary-d);border-radius:13px;padding:15px;margin:16px 0 10px}
+  .team-sum .ts-result{background:var(--feature-green)}
   .team-sum .ts-result small{display:block;font-size:13px;font-weight:500;margin-top:5px}
   .team-sum .ts-warning,.pay-emp-card .pec-warning{display:block;background:#fff7ed;color:#9a3412;border-radius:10px;padding:10px;font-size:13px;line-height:1.45;margin:8px 0}
   .team-sum details{border-top:1px solid var(--line)}
@@ -852,7 +857,7 @@
 <!-- ============================ מסך התחברות ============================ -->
 <div id="authScreen" class="auth-screen">
   <div class="auth-box">
-    <div class="logo"><span class="dot"></span> שעון נוכחות <span style="font-size:11px;color:var(--muted);font-weight:700">v101</span></div>
+    <div class="logo"><span class="dot"></span> שעון נוכחות <span style="font-size:11px;color:var(--muted);font-weight:700">v102</span></div>
     <p class="lead" id="authLead">התחברות לחשבון המנהל</p>
     <div id="authErr" class="err"></div>
 
@@ -877,7 +882,7 @@
 <!-- ============================ אפליקציה ============================ -->
 <div id="app" class="hidden">
   <div class="topbar">
-    <div class="brand"><span class="dot"></span> שעון נוכחות <span style="font-size:10px;color:var(--muted);font-weight:700">v101</span></div>
+    <div class="brand"><span class="dot"></span> שעון נוכחות <span style="font-size:10px;color:var(--muted);font-weight:700">v102</span></div>
     <div class="topbar-actions">
       <div class="seg" id="viewTabs">
         <button id="tabConsole" class="on" onclick="showView('console')">קונסולת מנהל</button>
