@@ -71,6 +71,47 @@ test("opting out cancels a test awaiting its worker and closes only its test not
   assert.equal(d.context.shopNotificationsEnabled(), false);
 });
 
+test("after the sound test the terminal asks whether a sound was heard and, if not, says to pick a built-in sound instead of a file", async () => {
+  const d = device();
+  await d.context.chooseShopNotifications(true);
+  const card = () => d.nodes.shopNotificationTestCard.innerHTML;
+  assert.doesNotMatch(card(), /שמעת צליל/, "no question before a test was shown");
+  await d.context.testShopNotification();
+  assert.equal(d.calls.shown, 1);
+  assert.match(card(), /שמעת צליל מהתראת הבדיקה\?/);
+  assert.match(card(), /answerShopSoundCheck\(true\)/); assert.match(card(), /answerShopSoundCheck\(false\)/);
+  d.context.answerShopSoundCheck(false);
+  assert.doesNotMatch(card(), /שמעת צליל/, "the question is answered");
+  assert.match(card(), /מהרשימה המובנית של הטלפון/);
+  assert.match(card(), /קובץ מוואטסאפ/);
+  assert.match(card(), /״כללי״ ואז ל־״צליל״/);
+  assert.match(d.nodes.mgrNotifCard.innerHTML, /מהרשימה המובנית של הטלפון/, "the manager console shows the same steps");
+  await d.context.testShopNotification();
+  assert.match(card(), /שמעת צליל/, "a new test asks again");
+  assert.doesNotMatch(card(), /מהרשימה המובנית של הטלפון/);
+  d.context.answerShopSoundCheck(true);
+  assert.match(card(), /הצליל תקין/);
+  d.context.answerShopSoundCheck(false);
+  assert.doesNotMatch(card(), /מהרשימה המובנית של הטלפון/, "an answer counts only while the question is open");
+});
+
+test("the sound question needs a shown test and disappears when this phone opts out", async () => {
+  const d = device();
+  await d.context.chooseShopNotifications(true);
+  d.context.answerShopSoundCheck(false);
+  assert.doesNotMatch(d.nodes.shopNotificationTestCard.innerHTML, /מהרשימה המובנית של הטלפון/, "no answer without a test");
+  d.context.navigator.serviceWorker.register = () => Promise.reject(Error("worker failed"));
+  await d.context.testShopNotification();
+  assert.doesNotMatch(d.nodes.shopNotificationTestCard.innerHTML, /שמעת צליל/, "a failed test asks nothing");
+  d.context.navigator.serviceWorker.register = () => Promise.resolve({});
+  await d.context.testShopNotification();
+  assert.match(d.nodes.shopNotificationTestCard.innerHTML, /שמעת צליל/);
+  await d.context.chooseShopNotifications(false);
+  assert.doesNotMatch(d.nodes.shopNotificationTestCard.innerHTML, /שמעת צליל/);
+  await d.context.chooseShopNotifications(true);
+  assert.doesNotMatch(d.nodes.shopNotificationTestCard.innerHTML, /שמעת צליל/, "opting in again starts without an old answer");
+});
+
 test("denied permission and failed persistence cannot enable notifications", async () => {
   const denied=device({permission:"denied"}); await denied.context.chooseShopNotifications(true);
   assert.equal(denied.context.shopNotificationsEnabled(),false);

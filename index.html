@@ -868,7 +868,7 @@
 <!-- ============================ מסך התחברות ============================ -->
 <div id="authScreen" class="auth-screen">
   <div class="auth-box">
-    <div class="logo"><span class="dot"></span> שעון נוכחות <span style="font-size:11px;color:var(--muted);font-weight:700">v96</span></div>
+    <div class="logo"><span class="dot"></span> שעון נוכחות <span style="font-size:11px;color:var(--muted);font-weight:700">v97</span></div>
     <p class="lead" id="authLead">התחברות לחשבון המנהל</p>
     <div id="authErr" class="err"></div>
 
@@ -893,7 +893,7 @@
 <!-- ============================ אפליקציה ============================ -->
 <div id="app" class="hidden">
   <div class="topbar">
-    <div class="brand"><span class="dot"></span> שעון נוכחות <span style="font-size:10px;color:var(--muted);font-weight:700">v96</span></div>
+    <div class="brand"><span class="dot"></span> שעון נוכחות <span style="font-size:10px;color:var(--muted);font-weight:700">v97</span></div>
     <div class="topbar-actions">
       <div class="seg" id="viewTabs">
         <button id="tabConsole" class="on" onclick="showView('console')">קונסולת מנהל</button>
@@ -7459,6 +7459,8 @@ function maybeConsumeGoto(){
 /* ---------- התראות במכשיר החנות ובדיקת צליל ---------- */
 let shopNotificationTestBusy = false;
 let shopNotificationTestMessage = "";
+// After the sound test: "" (no test yet), "ask", "heard" or "silent".
+let shopSoundCheck = "";
 let shopNotificationPreferenceBusy = false;
 let shopNotificationChoiceVersion = 0;
 let shopNotificationPanelOpen = false;
@@ -7571,6 +7573,7 @@ async function chooseShopNotifications(enabled){
   if(!key || (enabled && shopNotificationPreferenceBusy)) return;
   const version = ++shopNotificationChoiceVersion;
   shopNotificationTestMessage = "";
+  shopSoundCheck = "";
   try{
     if(enabled){
       if(!window.isSecureContext || !("Notification" in window) || !("serviceWorker" in navigator)){
@@ -7606,9 +7609,40 @@ window.addEventListener("storage", event => {
   ++shopNotificationChoiceVersion;
   shopNotificationPreferenceBusy = false;
   shopNotificationTestMessage = "";
+  shopSoundCheck = "";
   if(!shopNotificationsEnabled()) closeShopTestNotifications().catch(()=>{});
   renderShopNotificationTest();
 });
+
+// The phone never tells a web app whether a notification made a sound, so ask.
+function answerShopSoundCheck(heard){
+  if(shopSoundCheck !== "ask") return;
+  shopSoundCheck = heard ? "heard" : "silent";
+  renderShopNotificationTest();
+}
+// What fixes a silent test on the shop phone (Xiaomi). A sound picked from a
+// file (WhatsApp audio, downloads) stops working after a while: Android then
+// plays nothing instead of its default sound, while the settings still show
+// the file's name. A sound from the phone's own list cannot disappear.
+function shopSoundCheckHtml(){
+  if(shopSoundCheck === "ask") return `<div style="margin-top:12px;font-size:14px;font-weight:600">שמעת צליל מהתראת הבדיקה?</div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn line sm" style="flex:1" onclick="answerShopSoundCheck(true)">כן, נשמע צליל</button>
+      <button class="btn line sm" style="flex:1" onclick="answerShopSoundCheck(false)">לא נשמע צליל</button>
+    </div>`;
+  if(shopSoundCheck === "heard") return `<div class="rem-sub" style="margin-top:10px">מצוין, הצליל תקין. אם הוא ייעלם שוב, בדוק קודם שבהגדרות נבחר צליל מהרשימה של הטלפון ולא קובץ.</div>`;
+  if(shopSoundCheck === "silent") return `<div style="margin-top:12px;font-size:14px;line-height:1.6">
+    <div style="font-weight:600">כך מחזירים את הצליל לצמיתות:</div>
+    <ol style="margin:6px 0 0;padding-inline-start:20px">
+      <li>משוך את וילון ההתראות, לחץ לחיצה ארוכה על התראת הבדיקה ובחר ״עוד״ (או ״הגדרות״).</li>
+      <li>היכנס ל־״כללי״ ואז ל־״צליל״.</li>
+      <li>בחר צליל <b>מהרשימה המובנית של הטלפון</b>. לא ״צליל מקומי״ ולא קובץ מוואטסאפ או מההורדות (שם כמו <bdi dir="ltr">AUD-…-WA…</bdi>). קובץ כזה מפסיק לעבוד אחרי זמן, ואז הטלפון שותק, גם כשבהגדרות עדיין מופיע שמו.</li>
+      <li>ודא שעוצמת הצלצול וההתראות אינה על אפס, ושמצב שקט ו״נא לא להפריע״ כבויים.</li>
+      <li>לחץ שוב ״בדיקת התראה וצליל״.</li>
+    </ol>
+  </div>`;
+  return "";
+}
 
 function renderShopNotificationTest(){
   const terminalBox = $("shopNotificationTestCard");
@@ -7625,7 +7659,7 @@ function renderShopNotificationTest(){
       ? "ההתראות חסומות. אפשר אותן בהגדרות שעון הנוכחות או בהגדרות האתר ב־Chrome, וחזור לבדיקה."
       : !enabled
         ? "כרגע נבחר ״בלי התראות״. לבדיקת הצליל בטלפון החנות, בחר קודם ״עם התראות״."
-        : "נציג התראת ניסיון בטלפון הזה בלבד, כדי לבדוק את הצליל ולפתוח את הגדרותיו.";
+        : "נציג התראת ניסיון בטלפון הזה בלבד, כדי לבדוק את הצליל ולפתוח את הגדרותיו. לצליל ההתראה בחר צליל מהרשימה של הטלפון, לא קובץ.";
   const html = `<details class="card" style="padding:12px 14px;margin-bottom:8px" ${shopNotificationPanelOpen?'open':''}>
     <summary style="cursor:pointer;font-size:13px;font-weight:600" onclick="shopNotificationPanelOpen=!this.parentElement.open">🔔 התראות חנות <span style="color:var(--muted);font-weight:400">· ${status}</span></summary>
     <div style="margin-top:12px">
@@ -7635,7 +7669,7 @@ function renderShopNotificationTest(){
       <button class="btn ${enabled?'line':''}" style="flex:1" aria-pressed="${!enabled}" onclick="chooseShopNotifications(false)">בלי התראות</button>
     </div>
     <div class="rem-sub" style="margin-top:10px">${help}</div>
-    ${enabled && supported && !blocked ? `<button class="btn line" style="width:100%;margin-top:12px" onclick="testShopNotification()" ${shopNotificationTestBusy || shopNotificationPreferenceBusy?'disabled':''}>${shopNotificationTestBusy?'מכין התראת בדיקה…':'בדיקת התראה וצליל'}</button>` : ''}
+    ${enabled && supported && !blocked ? `<button class="btn line" style="width:100%;margin-top:12px" onclick="testShopNotification()" ${shopNotificationTestBusy || shopNotificationPreferenceBusy?'disabled':''}>${shopNotificationTestBusy?'מכין התראת בדיקה…':'בדיקת התראה וצליל'}</button>${shopSoundCheckHtml()}` : ''}
     <div class="rem-sub" style="margin-top:10px">תזכורת לכניסה וליציאה לפי הסידור, כל 5 דקות כל עוד ההחתמה חסרה. התזכורת נעצרת כשההחתמה נרשמת; סגירת ההתראה לא עוצרת אותה.</div>
     ${enabled && supported && !blocked ? `<label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;line-height:1.5;cursor:pointer"><input type="checkbox" onchange="chooseShopChime(this.checked)"${shopChimeEnabled()?' checked':''}> צליל גם מתוך האפליקציה בכל תזכורת, כשהטרמינל על המסך</label>
     <div class="rem-sub" style="margin-top:6px">לא תלוי בהגדרות ההתראות של הטלפון. מתנגן בעוצמת המדיה, אז כדאי לוודא שהיא לא על אפס.</div>
@@ -7665,6 +7699,7 @@ async function testShopNotification(){
   }
   shopNotificationTestBusy = true;
   shopNotificationTestMessage = "";
+  shopSoundCheck = "";
   renderShopNotificationTest();
   let readyTimer;
   try{
@@ -7694,7 +7729,7 @@ async function testShopNotification(){
       await closeShopTestNotifications();
       return;
     }
-    shopNotificationTestMessage = "הבדיקה הועברה למערכת. משוך את וילון ההתראות ולחץ לחיצה ארוכה על ההתראה כדי לפתוח את הגדרותיה. אם אין צליל, בדוק את עוצמת ההתראות ומצב שקט בטלפון.";
+    shopSoundCheck = "ask";
   }catch(e){
     if(version === shopNotificationChoiceVersion) shopNotificationTestMessage = "לא הצלחנו להציג את הבדיקה. בדוק חיבור לאינטרנט והרשאת התראות, ונסה שוב.";
   }finally{
