@@ -239,42 +239,50 @@
 
   /* ---------- סידור שבועי (כל העובדים) ---------- */
   .week-card{position:relative}
-  .wk-controls{margin-bottom:14px}
+  .wk-controls{margin-bottom:8px}
+  .wk-controls .wk-nav{margin-bottom:2px}
+  .wk-controls .wk-range-numbers,.wk-controls .date-isolate{white-space:nowrap}
+  .wk-controls .wk-toolbar{margin:0;gap:4px 12px}
+  .wk-controls .wk-link{appearance:none;background:none;border:0;padding:0 6px;min-height:44px;font:inherit;font-size:14px;font-weight:700;color:var(--primary-d);cursor:pointer}
+  .wk-controls .wk-link[aria-expanded]::after{content:"";display:inline-block;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 7px 3px 0}
+  .wk-controls .wk-link[aria-expanded="true"]::after{transform:rotate(225deg);margin-bottom:0}
   .wk-nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;margin-bottom:10px}
   .wk-label{font-weight:800;font-size:15px;text-align:center;letter-spacing:-.01em;line-height:1.35;min-width:0}
   .wk-label .wk-current{display:block;color:var(--primary-d);font-size:11.5px;margin-bottom:1px}
   .wk-range-numbers,.time-range,.date-isolate{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;display:inline-block}
   .wk-toolbar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
   .wk-today-btn{padding:7px 12px}
-  .wk-sum{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+  .wk-sum{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;padding:2px 0 8px}
   .wk-stat{display:inline-flex;align-items:center;justify-content:center;min-height:29px;padding:5px 10px;border-radius:999px;background:var(--paper);border:1px solid var(--line);color:var(--ink-soft);font-size:12px;font-weight:800}
   .wk-stat strong{font-size:13px;color:var(--ink);margin-inline-end:3px;font-variant-numeric:tabular-nums}
-  .wk-day{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden;background:#fff;box-shadow:var(--shadow-sm)}
-  .wk-day-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;background:var(--paper);border-bottom:1px solid var(--line)}
-  .wk-day-title{display:flex;align-items:baseline;gap:7px;min-width:0}
-  .wk-day-name{font-weight:800;font-size:14.5px;white-space:nowrap}
-  .wk-day-date{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-  .wk-day-count{font-size:11.5px;font-weight:800;color:var(--primary-d);background:var(--primary-soft);border-radius:999px;padding:4px 9px;white-space:nowrap}
-  .wk-day-body{padding:3px 13px 6px}
-  .wk-shift{appearance:none;width:100%;border:0;background:transparent;color:var(--ink);font-family:inherit;text-align:right;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;column-gap:9px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .wk-shift:last-child{border-bottom:0}
-  .wk-shift:active{background:var(--paper)}
-  .wk-shift:focus-visible{outline:3px solid var(--primary-ring);outline-offset:2px;border-radius:9px}
-  .wk-shift-main{display:flex;flex-direction:column;gap:2px;min-width:0}
-  .wk-name{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .wk-time{font-variant-numeric:tabular-nums;font-weight:650;color:var(--ink-soft);font-size:12.5px;white-space:nowrap}
-  .wk-tag{font-size:10.5px;font-weight:800;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:3px 8px;white-space:nowrap}
-  .wk-shift.once .wk-tag{color:var(--live-d);background:var(--live-bg);border-color:var(--live-line)}
-  .wk-edit-hint{font-size:18px;line-height:1;color:var(--muted);opacity:.7}
-  .wk-shift-cancelled{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;min-height:58px;padding:9px 0;border-bottom:1px dashed var(--line);color:var(--muted)}
-  .wk-shift-cancelled:last-child{border-bottom:0}
-  .wk-shift-cancelled .wk-name,.wk-shift-cancelled .wk-time{text-decoration:line-through;color:var(--muted)}
-  .wk-cancel-side{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
-  .wk-tag.cancelled{color:var(--danger);background:var(--danger-bg);border-color:var(--danger-line)}
-  .wk-restore{appearance:none;border:1px solid var(--line-2);background:#fff;color:var(--primary-d);border-radius:9px;min-height:44px;padding:7px 11px;font-family:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
+  .wk-day{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden;background:#fff;box-shadow:var(--shadow-sm)}
+  .wk-day-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;background:var(--paper);border-bottom:1px solid var(--line)}
+  .wk-day-title{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+  .wk-day-name{font-weight:800;font-size:15px}
+  .wk-day-date,.wk-day-count{font-size:12.5px;color:#596275;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .wk-day-body{padding:0 12px}
+  .wk-shift,.wk-shift-cancelled{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:6px;width:100%;min-height:44px;padding:4px 0;border:0;border-bottom:1px solid var(--line);text-align:right
+  }
+  .wk-shift{appearance:none;background:transparent;color:var(--ink);font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .wk-shift:last-child,.wk-shift-cancelled:last-child{border-bottom:0}
+  .wk-shift:active{background:var(--primary-soft)}
+  .wk-shift:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;border-radius:7px}
+  .wk-name,.wk-kind{flex:1 1 0;min-width:0}
+  .wk-kind{display:flex;align-items:center;justify-content:flex-end;min-width:76px}
+  .wk-name{font-weight:750;font-size:15px;overflow-wrap:anywhere}
+  .wk-time{font-weight:600;color:var(--ink-soft);font-size:14.5px;white-space:nowrap}
+  .wk-tag{text-align:center;font-size:12px;font-weight:700;color:#505968;background:#eff1f4;border-radius:7px;padding:3px 7px;white-space:nowrap}
+  .wk-shift.once .wk-tag{color:#1856a1;background:#e5f0ff}
+  .wk-shift-cancelled .wk-name,.wk-shift-cancelled .wk-time{text-decoration:line-through;color:#676f7e}
+  .wk-tag.cancelled{color:var(--danger);background:var(--danger-bg)}
+  .wk-restore{min-width:48px;appearance:none;border:0;background:transparent;color:var(--primary-d);min-height:44px;padding:0;font-family:inherit;font-size:12px;font-weight:750;cursor:pointer}
+  .wk-restore span{display:block;color:var(--danger);font-size:11.5px}
+  .wk-restore strong{text-decoration:underline}
   .wk-restore:active{background:var(--primary-soft)}
   .wk-empty{color:var(--muted);font-size:13px;padding:8px 0}
-  .wk-day.today{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-ring)}
+  .wk-day.today{border-color:var(--primary)}
   .wk-day.today .wk-day-head{background:var(--primary-soft)}
   .wk-day.today .wk-day-name{color:var(--primary-d)}
   .wk-day.past{background:#fbfaf8}
@@ -288,7 +296,7 @@
   .shift-type-help{font-size:12.5px;color:var(--muted);line-height:1.45;margin:-8px 2px 14px}
 
   /* ---------- שורת חג/שבת בתוך יום בסידור ---------- */
-  .wk-day-luach{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 13px;background:var(--primary-soft);border-bottom:1px solid var(--line);font-size:11.5px;font-weight:800;color:var(--primary-d)}
+  .wk-day-luach{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 12px;background:var(--primary-soft);border-bottom:1px solid var(--line);font-size:12px;font-weight:650;color:var(--primary-d)}
   .wk-day-luach.rest{background:#eef0fb;color:#3a3f8f}
   .wk-day-luach.fast{background:var(--danger-bg);color:var(--danger)}
   .wk-day-luach .lz{display:inline-flex;align-items:center;gap:3px;background:rgba(255,255,255,.72);border-radius:999px;padding:2px 7px;font-variant-numeric:tabular-nums}
@@ -371,14 +379,13 @@
   @media(max-width:560px){
     .topbar{padding:calc(10px + env(safe-area-inset-top, 0px)) max(13px,env(safe-area-inset-right, 0px)) 10px max(13px,env(safe-area-inset-left, 0px)) !important}
     #schedWeek .screen-head{margin-bottom:12px}
-    .week-card{background:transparent;border:0;box-shadow:none;padding:0 0 86px;margin:0}
-    .wk-controls{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;box-shadow:var(--shadow-sm)}
+    .card.week-card{background:transparent;border:0;box-shadow:none;padding:0 0 86px;margin:0}
+    .wk-controls{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 9px 0;box-shadow:var(--shadow-sm)}
     .wk-nav .btn,.wk-toolbar .btn,.wk-past-toggle{min-height:44px}
     .wk-nav .btn{padding:8px 10px;font-size:12.5px}
     .wk-label{font-size:14px}
     .wk-add-dock{position:fixed;z-index:22;right:max(13px,env(safe-area-inset-right, 0px));left:max(13px,env(safe-area-inset-left, 0px));bottom:calc(10px + env(safe-area-inset-bottom, 0px));margin:0;pointer-events:none}
     .wk-add-dock .btn{max-width:894px;margin:0 auto;display:block;pointer-events:auto;box-shadow:0 8px 24px rgba(15,110,102,.28);min-height:50px}
-    .wk-shift{min-height:58px}
     #shiftModal{align-items:flex-end;padding:calc(10px + env(safe-area-inset-top, 0px)) 0 0}
     #shiftModal .modal{max-height:calc(100dvh - 10px - env(safe-area-inset-top, 0px));overflow-y:auto;border-radius:22px 22px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom, 0px))}
     #shiftModal .modal-actions{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom, 0px));background:#fff;padding:12px 0 calc(18px + env(safe-area-inset-bottom, 0px));z-index:2}
@@ -808,7 +815,7 @@
 <!-- ============================ מסך התחברות ============================ -->
 <div id="authScreen" class="auth-screen">
   <div class="auth-box">
-    <div class="logo"><span class="dot"></span> שעון נוכחות <span style="font-size:11px;color:var(--muted);font-weight:700">v98</span></div>
+    <div class="logo"><span class="dot"></span> שעון נוכחות <span style="font-size:11px;color:var(--muted);font-weight:700">v99</span></div>
     <p class="lead" id="authLead">התחברות לחשבון המנהל</p>
     <div id="authErr" class="err"></div>
 
@@ -833,7 +840,7 @@
 <!-- ============================ אפליקציה ============================ -->
 <div id="app" class="hidden">
   <div class="topbar">
-    <div class="brand"><span class="dot"></span> שעון נוכחות <span style="font-size:10px;color:var(--muted);font-weight:700">v98</span></div>
+    <div class="brand"><span class="dot"></span> שעון נוכחות <span style="font-size:10px;color:var(--muted);font-weight:700">v99</span></div>
     <div class="topbar-actions">
       <div class="seg" id="viewTabs">
         <button id="tabConsole" class="on" onclick="showView('console')">קונסולת מנהל</button>
@@ -1109,9 +1116,10 @@
             </div>
             <div class="wk-toolbar">
               <button class="btn line sm wk-today-btn hidden" id="weekThisBtn" onclick="weekThis()">חזרה לשבוע הנוכחי</button>
-              <button class="btn line sm" onclick="openSchedManagement()">ניהול סידור לפי עובד</button>
+              <button type="button" class="wk-link" onclick="openSchedManagement()">ניהול לפי עובד</button>
+              <button type="button" class="wk-link" aria-expanded="false" aria-controls="weekSummary" onclick="toggleWeekSummary(this)">סיכום שבועי</button>
             </div>
-            <div class="wk-sum" id="weekSummary"></div>
+            <div class="wk-sum hidden" id="weekSummary"></div>
           </div>
           <div id="weekBody"></div>
           <div class="wk-add-dock"><button class="btn" onclick="openWeekAddShift()">+ הוסף משמרת</button></div>
@@ -6090,6 +6098,11 @@ function weekPrev(){ weekStart=addDaysDate(weekStart,-7); weekPastExpanded=false
 function weekNext(){ weekStart=addDaysDate(weekStart, 7); weekPastExpanded=false; renderSchedWeek(); }
 function weekThis(){ weekStart=startOfWeek(new Date()); weekPastExpanded=false; renderSchedWeek(); }
 function toggleWeekPast(){ weekPastExpanded=!weekPastExpanded; renderSchedWeek(); }
+function toggleWeekSummary(button){
+  const expanded=button.getAttribute("aria-expanded")!=="true";
+  $("weekSummary").classList.toggle("hidden",!expanded);
+  button.setAttribute("aria-expanded",String(expanded));
+}
 
 function weekRangeLabelHtml(start){
   const end=addDaysDate(start,6);
@@ -6157,27 +6170,21 @@ function renderSchedWeek(){
       rows='<div class="wk-empty">אין משמרות</div>';
     } else {
       rows=shifts.map(s=>{
+        const name=esc(s.name);
+        const cells=`<span class="wk-name">${name}</span>
+          <span class="wk-time">${timeRangeHtml(esc(s.startTime),esc(s.endTime))}</span>`;
         if(s.cancelled){
           return `<div class="wk-shift-cancelled">
-            <span class="wk-shift-main">
-              <span class="wk-name">${esc(s.name)}</span>
-              <span class="wk-time">מ־<span class="time-range">${s.startTime}</span> עד <span class="time-range">${s.endTime}</span></span>
-            </span>
-            <span class="wk-cancel-side">
-              <span class="wk-tag cancelled">${s.replaced?'הוחלפה':'בוטלה'}</span>
-              ${s.replaced?'':`<button type="button" class="wk-restore" onclick="restoreWeekCancelled('${s.id}','${iso}')">שחזר</button>`}
-            </span>
+            ${cells}
+            <span class="wk-kind">${s.replaced?'<span class="wk-tag cancelled">הוחלפה</span>':`<button type="button" class="wk-restore" aria-label="שחזור משמרת שבוטלה של ${name} ב־${esc(s.startTime)}" onclick="restoreWeekCancelled('${s.id}','${iso}')"><span>בוטלה</span><strong>שחזר</strong></button>`}</span>
           </div>`;
         }
         totalShifts++; totalMin+=Math.max(0, hhmmToMin(s.endTime)-hhmmToMin(s.startTime)); empSet[s.employeeId]=1;
         const once=s.type==='once';
-        return `<button type="button" class="wk-shift ${once?'once':''}" onclick="openWeekShiftAction('${s.type}','${s.id}','${iso}')" aria-label="פעולות למשמרת של ${esc(s.name)}">
-          <span class="wk-shift-main">
-            <span class="wk-name">${esc(s.name)}</span>
-            <span class="wk-time">מ־<span class="time-range">${s.startTime}</span> עד <span class="time-range">${s.endTime}</span></span>
-          </span>
-          <span class="wk-tag">${once?'חד-פעמית':'קבועה'}</span>
-          <span class="wk-edit-hint" aria-hidden="true">‹</span>
+        const typeLabel=once?'חד־פעמית':'קבועה';
+        return `<button type="button" class="wk-shift${once?' once':''}" onclick="openWeekShiftAction('${s.type}','${s.id}','${iso}')" aria-label="${name}, מ־${esc(s.startTime)} עד ${esc(s.endTime)}, משמרת ${typeLabel}, פתיחת פעולות">
+          ${cells}
+          <span class="wk-kind"><span class="wk-tag">${typeLabel}</span></span>
         </button>`;
       }).join("");
     }
@@ -6197,7 +6204,7 @@ function renderSchedWeek(){
   }
 
   const pastToggle=pastCards.length
-    ? `<button type="button" class="wk-past-toggle" onclick="toggleWeekPast()">${pastCards.length} ימים קודמים · ${weekPastExpanded?'הסתר':'הצג'}</button>`
+    ? `<button type="button" class="wk-past-toggle" aria-expanded="${weekPastExpanded}" onclick="toggleWeekPast()">${pastCards.length} ימים קודמים · ${weekPastExpanded?'הסתר':'הצג'}</button>`
     : "";
   body.innerHTML=pastToggle+(weekPastExpanded?pastCards.join(""):"")+visibleCards.join("");
 
