@@ -32,6 +32,8 @@ test("each manager shortcut opens its own screen and can return home", () => {
   vm.runInContext(section("const CONSOLE_SCREENS=", "function openTaxSettings()"), c);
   const destinations = src => [...src.matchAll(/onclick="openFolder\('([^']+)'\)"/g)].map(m=>m[1]);
   assert.deepEqual(destinations(section('<nav class="home-shortcuts"', '</nav>')), ["settings","forms","payslips","luach"]);
+  assert.deepEqual(destinations(section('<nav class="home-shortcuts home-team"', '</nav>')), ["overview","hakafa","employees"]);
+  assert.deepEqual(destinations(section('<nav class="home-main"', '</nav>')), ["schedule","pay"]);
   const screens = destinations(home);
   assert.deepEqual([...screens].sort(), Array.from(vm.runInContext("CONSOLE_SCREENS",c)).sort());
   for(const target of screens){
