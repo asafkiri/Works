@@ -706,82 +706,31 @@
   .live-card .lc-sub{font-size:13px;color:var(--live-d)}
 
   /* ---------- שכר ותשלומים: סיכום ברור לצוות ולכל עובד ---------- */
-  .team-sum{
-    background:linear-gradient(145deg, var(--primary) 0%, var(--primary-d) 100%);
-    border:none;color:#fff;border-radius:var(--r-lg);padding:22px;margin-bottom:16px;box-shadow:var(--shadow)
-  }
-  .team-sum .ts-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:18px}
-  .team-sum .ts-eyebrow{font-size:13px;font-weight:800;opacity:.86}
-  .team-sum .ts-period{font-size:19px;font-weight:800;margin-top:2px}
-  .team-sum .ts-hours{flex:0 0 auto;text-align:left;background:rgba(255,255,255,.14);border-radius:12px;padding:8px 12px}
-  .team-sum .ts-hours span{display:block;font-size:11.5px;opacity:.82}
-  .team-sum .ts-hours strong{display:block;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
-  .team-sum .ts-side{flex:0 0 auto;display:flex;flex-direction:column;gap:6px;align-items:stretch;max-width:46%}
-  .team-sum .ts-gross-tile{background:rgba(255,255,255,.92);color:var(--primary-d)}
-  .team-sum .ts-gross-tile span{opacity:.78;font-weight:800}
-  .team-sum .ts-gross-tile strong{direction:ltr;unicode-bidi:isolate;white-space:nowrap}
-  .team-sum .ts-cost{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);border-radius:16px;padding:0;margin-bottom:14px;overflow:hidden}
-  .team-sum .ts-cost-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
-  .team-sum .ts-cost-head::-webkit-details-marker{display:none}
-  .team-sum .ts-cost-head::marker{content:""}
-  .team-sum .ts-cost-label{font-size:15px;font-weight:800}
-  .team-sum .ts-cost-sub{font-size:12px;font-weight:700;opacity:.84;margin-top:2px}
-  .team-sum .ts-cost-side{display:flex;align-items:center;gap:8px;flex:0 0 auto}
-  .team-sum .ts-cost-amount{font-size:30px;font-weight:800;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
-  .team-sum .ts-cost-chevron{font-size:20px;line-height:1;opacity:.85;transition:transform .18s}
-  .team-sum .ts-cost[open] .ts-cost-chevron{transform:rotate(180deg)}
-  .team-sum .ts-cost-body{padding:0 14px 14px}
-  .team-sum .ts-cost-grid .ts-calc-item{background:rgba(255,255,255,.12)}
-  .team-sum .ts-cost-note{margin-top:10px;font-size:12px;font-weight:700;line-height:1.5;opacity:.9}
-  .team-sum .ts-result{background:#fff;color:var(--ink);border-radius:16px;padding:16px 18px;margin-bottom:14px}
-  .team-sum .ts-result-label{font-size:15px;font-weight:800;color:var(--ink-soft)}
-  .team-sum .ts-amount{font-size:46px;font-weight:800;line-height:1.05;letter-spacing:-.03em;margin:5px 0 4px;color:var(--primary-d);font-variant-numeric:tabular-nums}
-  .team-sum .ts-result-note{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.45}
-  .team-sum.overpaid .ts-amount{color:var(--danger)}
-  .team-sum.settled .ts-amount{color:var(--ok)}
-  .team-sum.empty-balance .ts-amount{color:var(--muted)}
-  .team-sum .ts-calc-title{font-size:12px;font-weight:800;opacity:.86;margin:0 2px 8px}
-  .team-sum .ts-calc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:9px}
-  .team-sum .ts-calc-item{min-width:0;background:rgba(255,255,255,.14);border-radius:13px;padding:11px 12px}
-  .team-sum .ts-calc-item .k{display:block;font-size:12px;font-weight:700;line-height:1.35;opacity:.88}
-  .team-sum .ts-calc-item .v{display:block;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:4px;white-space:nowrap;direction:ltr;unicode-bidi:isolate;text-align:right}
-  .team-sum .ts-calc-item.minus .v::before{content:"−";margin-left:2px}
-  .team-sum .ts-calc-item.plus .v::before{content:"+";margin-left:2px}
-  .team-sum .ts-overpaid-note{margin-top:10px;background:#fff3f3;color:#991b1b;border-radius:11px;padding:10px 12px;font-size:12.5px;font-weight:800;line-height:1.45}
-  .team-sum .ts-hakafa-note{margin-top:10px;background:#fff7ed;color:#9a3412;border-radius:11px;padding:10px 12px;font-size:12.5px;font-weight:800;line-height:1.45}
-
+  .team-sum{padding:18px 18px 0}
+  .team-sum .ts-scope,.team-sum .ts-note,.pay-list-help{font-size:13px;color:var(--ink-soft);line-height:1.5;margin:0 0 10px}
+  .team-sum .ts-main{font-size:17px;font-weight:750}
+  .team-sum .ts-amount{display:block;text-align:right;font-size:clamp(30px,8vw,37px);font-weight:800;line-height:1.15;letter-spacing:-.02em;margin-top:4px}
+  .team-sum bdi,.pay-emp-card bdi{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .team-sum .ts-result{background:var(--primary-soft);color:var(--primary-d);border-radius:13px;padding:15px;margin:16px 0 10px}
+  .team-sum .ts-result small{display:block;font-size:13px;font-weight:500;margin-top:5px}
+  .team-sum .ts-warning,.pay-emp-card .pec-warning{display:block;background:#fff7ed;color:#9a3412;border-radius:10px;padding:10px;font-size:13px;line-height:1.45;margin:8px 0}
+  .team-sum details{border-top:1px solid var(--line)}
+  .team-sum summary{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;list-style:none;color:var(--primary-d);font-weight:700;font-size:15px;min-height:49px}
+  .team-sum summary::-webkit-details-marker{display:none}
+  .team-sum summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px}
+  .team-sum details[open]>summary::after{transform:rotate(225deg);margin-bottom:-4px}
+  .team-sum .ts-line{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;font-size:15px;margin-bottom:12px}
+  .team-sum .ts-total{font-weight:800;border-top:1px solid var(--line);padding-top:12px}
   .pay-list-title{font-size:18px;font-weight:800;margin:0 0 4px}
-  .pay-list-help{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 16px}
-  .pay-emp-list{display:flex;flex-direction:column;gap:12px}
-  .pay-emp-card{
-    appearance:none;width:100%;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);
-    padding:16px;text-align:right;font-family:inherit;cursor:pointer;box-shadow:var(--shadow-sm);
-    transition:transform .12s,box-shadow .12s,border-color .12s
-  }
-  .pay-emp-card:hover{transform:translateY(-1px);box-shadow:var(--shadow);border-color:var(--line-2)}
-  .pay-emp-card:active{transform:translateY(0)}
-  .pay-emp-card:focus-visible{outline:3px solid var(--primary-ring);outline-offset:2px}
-  .pay-emp-card .pec-head{display:flex;align-items:center;gap:11px;margin-bottom:12px}
-  .pay-emp-card .pec-avatar{width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;background:var(--primary-soft);border-radius:12px;font-size:20px}
-  .pay-emp-card .pec-who{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
-  .pay-emp-card .pec-name{font-size:18px;font-weight:800;color:var(--ink)}
-  .pay-emp-card .pec-month{font-size:12.5px;font-weight:600;color:var(--muted)}
-  .pay-emp-card .pec-arrow{font-size:18px;color:var(--muted);opacity:.65;flex:0 0 auto}
-  .pay-emp-card .pec-balance{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--primary-soft);border:1px solid #cfe7e3;border-radius:13px;padding:12px 14px;margin-bottom:10px}
-  .pay-emp-card .pec-balance-label{font-size:13.5px;font-weight:800;line-height:1.35;color:var(--primary-d)}
-  .pay-emp-card .pec-balance-value{font-size:27px;font-weight:800;white-space:nowrap;color:var(--primary-d);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-  .pay-emp-card.overpaid .pec-balance{background:var(--danger-bg);border-color:#fecaca}
-  .pay-emp-card.overpaid .pec-balance-label,.pay-emp-card.overpaid .pec-balance-value{color:var(--danger)}
-  .pay-emp-card.settled .pec-balance{background:var(--ok-bg);border-color:var(--ok-line)}
-  .pay-emp-card.settled .pec-balance-label,.pay-emp-card.settled .pec-balance-value{color:var(--ok)}
-  .pay-emp-card.empty-balance .pec-balance{background:var(--paper);border-color:var(--line)}
-  .pay-emp-card.empty-balance .pec-balance-label,.pay-emp-card.empty-balance .pec-balance-value{color:var(--muted)}
-  .pay-emp-card .pec-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-  .pay-emp-card .pec-stat{min-width:0;background:var(--paper);border-radius:11px;padding:9px 10px}
-  .pay-emp-card .pec-stat .k{display:block;color:var(--muted);font-size:11.5px;font-weight:700;line-height:1.3}
-  .pay-emp-card .pec-stat .v{display:block;color:var(--ink);font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:3px;white-space:nowrap}
-  .pay-emp-card .pec-warning{display:block;background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;border-radius:10px;padding:8px 10px;font-size:11.5px;font-weight:800;line-height:1.45;margin-top:10px}
-  .pay-emp-card .pec-cta{display:block;color:var(--primary-d);font-size:12.5px;font-weight:800;margin-top:11px}
+  .pay-emp-card{appearance:none;display:block;width:100%;height:auto;min-height:68px;line-height:1.35;background:transparent;color:var(--ink);border:0;border-top:1px solid var(--line);padding:13px 0;text-align:right;font-family:inherit;cursor:pointer}
+  .pay-emp-card:hover{background:var(--primary-soft)}
+  .pay-emp-card:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+  .pay-emp-card .pec-head{display:flex;align-items:center;gap:12px}
+  .pay-emp-card .pec-who{flex:1;min-width:0;overflow-wrap:anywhere;font-size:17px;font-weight:750}
+  .pay-emp-card small{display:block;font-size:13px;font-weight:500;color:var(--ink-soft);margin-top:3px}
+  .pay-emp-card bdi{color:var(--primary-d);font-size:20px;font-weight:800}
+  .pay-emp-card.overpaid bdi,.pay-emp-card.overpaid small{color:var(--danger)}
+  .pay-emp-card .pec-arrow{color:var(--primary-d);font-size:20px}
 
   .pay-detail-summary{border:1px solid #cfe7e3;background:var(--primary-soft);border-radius:16px;padding:17px;margin:4px 0 18px}
   .pay-detail-summary.overpaid{background:var(--danger-bg);border-color:#fecaca}
@@ -825,16 +774,7 @@
   .pay-export-note{font-size:12px;color:var(--muted);text-align:center;line-height:1.5;margin-top:8px}
 
   @media(max-width:560px){
-    .team-sum{padding:18px}
-    .team-sum .ts-period{font-size:17px}
-    .team-sum .ts-amount{font-size:42px}
-    .team-sum .ts-calc-grid{grid-template-columns:1fr;gap:7px}
-    .team-sum .ts-calc-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px}
-    .team-sum .ts-calc-item .v{font-size:20px;margin-top:0}
-    .pay-emp-card{padding:14px}
-    .pay-emp-card .pec-stats,.pay-detail-summary .pds-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .pay-emp-card .pec-balance{align-items:flex-end}
-    .pay-emp-card .pec-balance-value{font-size:25px}
+    .pay-detail-summary .pds-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
     .pay-detail-summary .pds-result{align-items:flex-end}
     .pay-detail-summary .pds-value{font-size:34px}
   }
@@ -868,7 +808,7 @@
 <!-- ============================ מסך התחברות ============================ -->
 <div id="authScreen" class="auth-screen">
   <div class="auth-box">
-    <div class="logo"><span class="dot"></span> שעון נוכחות <span style="font-size:11px;color:var(--muted);font-weight:700">v97</span></div>
+    <div class="logo"><span class="dot"></span> שעון נוכחות <span style="font-size:11px;color:var(--muted);font-weight:700">v98</span></div>
     <p class="lead" id="authLead">התחברות לחשבון המנהל</p>
     <div id="authErr" class="err"></div>
 
@@ -893,7 +833,7 @@
 <!-- ============================ אפליקציה ============================ -->
 <div id="app" class="hidden">
   <div class="topbar">
-    <div class="brand"><span class="dot"></span> שעון נוכחות <span style="font-size:10px;color:var(--muted);font-weight:700">v97</span></div>
+    <div class="brand"><span class="dot"></span> שעון נוכחות <span style="font-size:10px;color:var(--muted);font-weight:700">v98</span></div>
     <div class="topbar-actions">
       <div class="seg" id="viewTabs">
         <button id="tabConsole" class="on" onclick="showView('console')">קונסולת מנהל</button>
@@ -1079,13 +1019,13 @@
       <div id="payList">
         <div class="screen-head"><button class="back-btn" onclick="backToHome()">→ חזרה</button><h1 class="screen-title">💰 שכר ותשלומים</h1></div>
         <div class="card" style="padding:12px 14px;margin-bottom:12px">
-          <label class="fld" style="margin:0 0 6px">החודש שמוצג</label>
+          <label class="fld" for="payTeamMonth" style="margin:0 0 6px">חודש השכר</label>
           <select id="payTeamMonth" onchange="onPayTeamMonthChange()"></select>
         </div>
         <div id="payTeamSummary"></div>
         <div class="card">
-          <h2 class="pay-list-title">פירוט לפי עובד</h2>
-          <p class="pay-list-help">היתרה הגדולה בכל כרטיס כבר מחושבת <b>אחרי הפחתת תשלומים והקפות</b>. לחץ על עובד כדי לראות משמרות, לרשום תשלום או להפיק דוח.</p>
+          <h2 class="pay-list-title">כמה נשאר לשלם לכל עובד?</h2>
+          <p class="pay-list-help">לחץ על שם העובד לפירוט או לרישום תשלום.</p>
           <div id="payEmpFolders" class="pay-emp-list"></div>
           <button class="folder" style="margin-top:14px" onclick="openPayArchive()">
             <span class="f-ico">📦</span>
@@ -1099,7 +1039,7 @@
       <div id="payArchive" class="hidden">
         <div class="screen-head"><button class="back-btn" onclick="payBackToList()">→ חזרה</button><h1 class="screen-title">📦 עובדים שהושבתו</h1></div>
         <div class="card">
-          <p class="sub">עובדים שהושבתו — הנתונים נשמרים. לחץ על עובד לצפייה בשכר ההיסטורי שלו.</p>
+          <p class="sub">היתרות לחודש <span id="payArchiveMonth"></span>. לחץ על עובד לצפייה בשכר שלו.</p>
           <div id="payArchiveFolders" class="pay-emp-list"></div>
         </div>
       </div>
@@ -5301,25 +5241,15 @@ function payEmployeeSummaryHtml(e, monthKey, openFn){
   const s=payBalanceSnapshot(e.id, monthKey);
   const hasActivity=Math.abs(s.hours)+Math.abs(s.wage)+Math.abs(s.paid)+Math.abs(s.takings)>0.005;
   const p=payBalancePresentation(s.balance, false, hasActivity);
-  const balanceHint=s.cp.netEstimated || s.cp.fixedGross ? "אחרי תשלומים והקפות · לפי נטו משוער" : "אחרי תשלומים והקפות";
-  return `<button class="pay-emp-card ${p.cls}" onclick="${openFn}('${e.id}')" aria-label="פתיחת פירוט השכר של ${esc(e.name)}">
+  const estimated=s.cp.netEstimated || s.cp.fixedGross;
+  const status=p.cls==="due" ? (estimated?"נותר לתשלום לפי נטו משוער":"נותר לתשלום") : p.label;
+  return `<button type="button" class="pay-emp-card ${p.cls}" onclick="${openFn}('${e.id}')">
     <span class="pec-head">
-      <span class="pec-avatar">👤</span>
-      <span class="pec-who"><span class="pec-name">${esc(e.name)}</span><span class="pec-month">${monthLabel(monthKey)}</span></span>
-      <span class="pec-arrow">←</span>
+      <span class="pec-who">${esc(e.name)}<small>${status}</small></span>
+      ${p.amount>0?`<bdi dir="ltr">₪${fmtPayMoney(p.amount)}</bdi>`:''}
+      <span class="pec-arrow" dir="ltr" aria-hidden="true">‹</span>
     </span>
-    <span class="pec-balance">
-      <span class="pec-balance-label">${p.label}<br><small>${balanceHint}</small></span>
-      <span class="pec-balance-value">₪${fmtPayMoney(p.amount)}</span>
-    </span>
-    <span class="pec-stats">
-      <span class="pec-stat"><span class="k">שעות</span><span class="v">${fmtHours(s.hours)}</span></span>
-      <span class="pec-stat"><span class="k">${payrollWageLabel(s.cp,e)}</span><span class="v">₪${fmtPayMoney(s.wage)}</span></span>
-      <span class="pec-stat"><span class="k">כבר שולם</span><span class="v">₪${fmtPayMoney(s.paid)}</span></span>
-      <span class="pec-stat"><span class="k">הקפות</span><span class="v">₪${fmtPayMoney(s.takings)}</span></span>
-    </span>
-    ${s.hakafaOver?`<span class="pec-warning">⚠ ההקפה גבוהה מ־25% מהשכר. היתרה מפחיתה כרגע את כל ההקפה שנרשמה; יש לבדוק מה לדחות לחודש הבא.</span>`:''}
-    <span class="pec-cta">למשמרות, תשלומים ודוחות ←</span>
+    ${s.hakafaOver?`<span class="pec-warning">ההקפה מעל 25% מהשכר. כל הסכום הופחת. יש לבדוק אם לדחות חלק לחודש הבא.</span>`:''}
   </button>`;
 }
 
@@ -5328,6 +5258,7 @@ function payEmployeeSummaryHtml(e, monthKey, openFn){
 // grossCost: כמה עלו כל העובדים למעסיק בברוטו (לפני תשלומים והקפות), בנפרד מהיתרה לתשלום.
 function teamMonthTotals(monthKey){
   let hours=0, gross=0, paid=0, takings=0, due=0, overpaid=0, hakafaOverCount=0, count=0;
+  let hasEstimatedNet=false;
   let grossCost=0, grossEstimatedCount=0, grossUnknownCount=0, netOnlyCount=0;
   const employerCost={gross:0, ni:0, pension:0, severance:0, studyFund:0, contributions:0, total:0};
   Object.keys(employees).forEach(id=>{
@@ -5337,6 +5268,7 @@ function teamMonthTotals(monthKey){
     const empPaid=paymentsSumFor(id, monthKey);
     const empTakings=takingsSumFor(id, monthKey);
     const empBalance=cp.totalPay-empPaid-empTakings;
+    if(cp.totalPay>0 && (cp.netEstimated || cp.fixedGross)) hasEstimatedNet=true;
     hours+=cp.totalH; gross+=cp.totalPay; paid+=empPaid; takings+=empTakings;
     const cost=empEmployerCost(id, monthKey, cp);
     grossCost+=cost.gross;
@@ -5349,7 +5281,7 @@ function teamMonthTotals(monthKey){
     if(empBalance>=0) due+=empBalance;
     else overpaid+=Math.abs(empBalance);
   });
-  return {hours, gross, paid, takings, due, overpaid, hakafaOverCount, remaining:gross-paid, count, grossCost, grossEstimatedCount, grossUnknownCount, netOnlyCount, employerCost};
+  return {hours, gross, paid, takings, due, hasEstimatedNet, overpaid, hakafaOverCount, remaining:gross-paid, count, grossCost, grossEstimatedCount, grossUnknownCount, netOnlyCount, employerCost};
 }
 // סך ההקפות של כל הצוות (עובדים פעילים) לחודש מסוים
 function teamTakingsSum(monthKey){
@@ -5369,58 +5301,52 @@ function renderPayTeamSummary(){
   const mk=payTeamMonthKey||currentMonthKey();
   const t=teamMonthTotals(mk);
   if(t.count===0){ el.innerHTML=""; return; }
-  const tk=t.takings;
   const hasActivity=Math.abs(t.hours)+Math.abs(t.gross)+Math.abs(t.paid)+Math.abs(t.takings)>0.005;
   const p=payBalancePresentation(t.due, true, hasActivity);
-  const teamBasis="אצל עובדים שמוגדרים ברוטו, היתרה מבוססת על נטו משוער אחרי ניכויי חובה.";
-  const teamResultNote=p.note+(hasActivity?" "+teamBasis:"");
   const grossEstimated=t.grossEstimatedCount>0;
   const ec=t.employerCost;
-  // הקיפול של עלות המעביד סגור כברירת מחדל; אם המנהל פתח אותו, הוא נשאר פתוח גם כשהכרטיס מתרענן.
-  const costOpen=typeof el.querySelector==='function' && !!el.querySelector('details.ts-cost[open]');
+  // Keep the manager's chosen sections open during live payroll updates.
+  const wasOpen=cls=>el.querySelector?.('details.'+cls+'[open]')?' open':'';
+  const line=(label,value,total=false)=>`<div class="ts-line${total?' ts-total':''}"><span>${label}</span><bdi dir="ltr">${value}</bdi></div>`;
+  // Only the breakdown shows agorot, so independently rounded totals can be reconciled.
+  const money=n=>"₪"+n.toLocaleString("he-IL",{minimumFractionDigits:2,maximumFractionDigits:2});
   const costNote=!hasActivity ? "עוד לא נצבר שכר החודש."
-    : "הברוטו של כל העובדים הפעילים, ועליו רק מה שמוגדר אצל כל עובד: חלק המעסיק בביטוח לאומי, בפנסיה ובפיצויים ובקרן השתלמות. הערכה לפני תשלומים והקפות; הסכום הסופי נקבע בתלושים ובדיווח לביטוח לאומי."
+    : "עלות המעסיק כוללת את השכר ואת ההפרשות שהוגדרו לכל עובד. תשלומים והקפות אינם מקטינים את העלות. הסכום הסופי נקבע בתלושים ובדיווח לביטוח לאומי."
       +(t.netOnlyCount>0?` ${t.netOnlyCount===1?'עובד אחד שמוגדר':t.netOnlyCount+' עובדים שמוגדרים'} ״נטו זה נטו״ ${t.netOnlyCount===1?'נספר':'נספרים'} בנטו בלבד, בלי גילום ובלי תוספות.`:'')
       +(grossEstimated?` אצל ${t.grossEstimatedCount===1?'עובד אחד עם נטו חודשי קבוע':t.grossEstimatedCount+' עובדים עם נטו חודשי קבוע'}, הברוטו נאמד מהנטו לפי הגדרות המס וההפרשות ועשוי להיות שונה מהתלוש.`:'')
       +(t.grossUnknownCount>0?` אצל ${t.grossUnknownCount===1?'עובד אחד':t.grossUnknownCount+' עובדים'} לא ניתן היה לאמוד ברוטו, ונספר הנטו בלבד.`:'');
-  el.innerHTML=`<div class="team-sum ${p.cls}">
-    <div class="ts-top">
-      <div><div class="ts-eyebrow">סיכום שכר · עובדים הפעילים כיום</div><div class="ts-period">${monthLabel(mk)}</div></div>
-      <div class="ts-side">
-        <div class="ts-hours"><span>סה״כ שעות</span><strong>${fmtHours(t.hours)}</strong></div>
-        <div class="ts-hours ts-gross-tile"><span>ברוטו כל העובדים${grossEstimated?' · משוער':''}</span><strong>₪${fmtPayMoney(t.grossCost)}</strong></div>
-      </div>
+  el.innerHTML=`<section class="card team-sum ${p.cls}" aria-label="סיכום שכר לצוות">
+    <div class="ts-scope">עובדים פעילים בלבד</div>
+    <div class="ts-main">שכר לפני קיזוזים
+      <bdi class="ts-amount" dir="ltr">₪${fmtPayMoney(t.gross)}</bdi>
     </div>
-    <div class="ts-result">
-      <div class="ts-result-label">${p.label}</div>
-      <div class="ts-amount">₪${fmtPayMoney(p.amount)}</div>
-      <div class="ts-result-note">${teamResultNote}</div>
+    <div class="ts-main ts-result">${p.label}
+      <bdi class="ts-amount" dir="ltr">₪${fmtPayMoney(p.amount)}</bdi>
+      <small>${hasActivity?'אחרי תשלומים, מקדמות והקפות':p.note}</small>
     </div>
-    <details class="ts-cost"${costOpen?' open':''}>
-      <summary class="ts-cost-head">
-        <div><div class="ts-cost-label">עלות מעביד${grossEstimated?' · משוער':''}</div><div class="ts-cost-sub">כמה המעביד מוציא על משכורות החודש · לחץ לפירוט</div></div>
-        <div class="ts-cost-side"><div class="ts-cost-amount">₪${fmtPayMoney(ec.total)}</div><span class="ts-cost-chevron" aria-hidden="true">⌄</span></div>
-      </summary>
-      <div class="ts-cost-body">
-        <div class="ts-calc-grid ts-cost-grid">
-          <div class="ts-calc-item"><span class="k">ברוטו כל העובדים</span><span class="v">₪${fmtPayMoney(ec.gross)}</span></div>
-          <div class="ts-calc-item plus"><span class="k">ביטוח לאומי · חלק המעסיק</span><span class="v">₪${fmtPayMoney(ec.ni)}</span></div>
-          <div class="ts-calc-item plus"><span class="k">פנסיה ופיצויים · חלק המעסיק</span><span class="v">₪${fmtPayMoney(ec.pension+ec.severance)}</span></div>
-          ${ec.studyFund>0.005?`<div class="ts-calc-item plus"><span class="k">קרן השתלמות · חלק המעסיק</span><span class="v">₪${fmtPayMoney(ec.studyFund)}</span></div>`:''}
-        </div>
-        <div class="ts-cost-note">${costNote}</div>
-      </div>
+    ${t.hasEstimatedNet?'<p class="ts-note">לעובדים בשכר ברוטו מוצג נטו משוער.</p>':''}
+    ${t.overpaid>0.005?'<p class="ts-warning">אצל חלק מהעובדים התשלומים וההקפות גבוהים מהשכר. העודף מופיע בפירוט ואינו מקטין את התשלום לאחרים.</p>':''}
+    ${t.hakafaOverCount>0?'<p class="ts-warning">יש חריגה בהקפות. כל ההקפות הופחתו. בדוק את העובדים המסומנים לפני התשלום.</p>':''}
+    <details class="ts-deductions"${wasOpen('ts-deductions')}>
+      <summary>פירוט התשלומים וההקפות</summary>
+      ${line('שכר לפני קיזוזים',money(t.gross))}
+      ${line('תשלומים ומקדמות',t.paid?'−'+money(t.paid):money(0))}
+      ${line('הקפות בחנות',t.takings?'−'+money(t.takings):money(0))}
+      ${t.overpaid>0.005?line('עודף שלא קוזז מעובדים אחרים','+'+money(t.overpaid)):''}
+      ${line('נותר לשלם לצוות',money(p.amount),true)}
+      <p class="ts-note">בסיכום למעלה הסכומים מעוגלים לשקלים שלמים.</p>
     </details>
-    <div class="ts-calc-title">כך חושבה היתרה לתשלום</div>
-    <div class="ts-calc-grid">
-      <div class="ts-calc-item"><span class="k">שכר לפי המסלול של כל עובד</span><span class="v">₪${fmtPayMoney(t.gross)}</span></div>
-      <div class="ts-calc-item minus"><span class="k">תשלומים ומקדמות שניתנו</span><span class="v">₪${fmtPayMoney(t.paid)}</span></div>
-      <div class="ts-calc-item minus"><span class="k">הקפה שנרשמה לקיזוז</span><span class="v">₪${fmtPayMoney(tk)}</span></div>
-      ${t.overpaid>0?`<div class="ts-calc-item plus"><span class="k">עודף אצל עובדים אחרים שלא קוזז</span><span class="v">₪${fmtPayMoney(t.overpaid)}</span></div>`:''}
-    </div>
-    ${t.overpaid>0?`<div class="ts-overpaid-note">⚠ אצל חלק מהעובדים שולם או נוכה ביתר ₪${fmtPayMoney(t.overpaid)}. הסכום הזה לא קוזז מהיתרה של עובדים אחרים.</div>`:''}
-    ${t.hakafaOverCount>0?`<div class="ts-hakafa-note">⚠ אצל ${t.hakafaOverCount} עובדים ההקפה גבוהה מ־25% מהשכר. הסיכום מפחית את כל ההקפה שנרשמה; יש לבדוק מה צריך לדחות לחודש הבא.</div>`:''}
-  </div>`;
+    <details class="ts-cost"${wasOpen('ts-cost')}>
+      <summary>שעות, ברוטו ועלות מעסיק</summary>
+      ${line('שעות עבודה',fmtHours(t.hours))}
+      ${line('ברוטו כל העובדים'+(grossEstimated?' · משוער':''),'₪'+fmtPayMoney(ec.gross))}
+      ${line('ביטוח לאומי · חלק המעסיק','₪'+fmtPayMoney(ec.ni))}
+      ${line('פנסיה ופיצויים · חלק המעסיק','₪'+fmtPayMoney(ec.pension+ec.severance))}
+      ${ec.studyFund>0.005?line('קרן השתלמות · חלק המעסיק','₪'+fmtPayMoney(ec.studyFund)):''}
+      ${line('עלות מעסיק משוערת','₪'+fmtPayMoney(ec.total),true)}
+      <p class="ts-note">${costNote}</p>
+    </details>
+  </section>`;
 }
 
 function renderPayCard(){
@@ -5435,6 +5361,7 @@ function renderPayCard(){
   const folder = e => payEmployeeSummaryHtml(e, mk, "openPayEmp");
   foldersBox.innerHTML = active.length ? active.map(folder).join("")
     : '<div class="empty">אין עובדים פעילים. הוסף עובד ב"ניהול עובדים".</div>';
+  $("payArchiveMonth").textContent=monthLabel(mk);
   const arch=$("payArchiveFolders");
   if(arch) arch.innerHTML = inactive.length ? inactive.map(folder).join("")
     : '<div class="empty">אין עובדים מושבתים.</div>';

@@ -136,8 +136,8 @@ test("a team with only gross-based salaries shows the gross cost without an esti
   c.renderPayTeamSummary();
   const out = el("payTeamSummary").innerHTML;
   assert.match(out, /ברוטו כל העובדים<\/span>/);
-  assert.doesNotMatch(out, /ברוטו כל העובדים · משוער|עלות מעביד · משוער/);
-  assert.match(out, /עלות מעביד<\/div>/);
+  assert.doesNotMatch(out, /ברוטו כל העובדים · משוער/);
+  assert.match(out, /עלות מעסיק משוערת<\/span>/);
 });
 
 const REDUCED = 7703, MAX = 51910;
@@ -243,10 +243,10 @@ test("team totals and the summary card show the employer cost with its breakdown
 
   c.renderPayTeamSummary();
   let out = el("payTeamSummary").innerHTML;
-  assert.match(out, /עלות מעביד · משוער/);
-  assert.match(out, /כמה המעביד מוציא על משכורות החודש/);
+  assert.match(out, /עלות מעסיק משוערת/);
+  assert.match(out, /שעות, ברוטו ועלות מעסיק/);
   // The block is a fold, closed by default, and stays open across a re-render once the manager opened it.
-  assert.match(out, /<details class="ts-cost">\s*<summary class="ts-cost-head">/);
+  assert.match(out, /<details class="ts-cost">\s*<summary>/);
   el("payTeamSummary").querySelector = sel => sel === "details.ts-cost[open]" ? {} : null;
   c.renderPayTeamSummary();
   assert.match(el("payTeamSummary").innerHTML, /<details class="ts-cost" open>/);
@@ -300,11 +300,12 @@ test("hourly gross employees owe the estimated net, while the 25% hakafa limit s
   assert.equal(c.teamMonthTotals("2026-07").hakafaOverCount, 1);
 
   const card = c.payEmployeeSummaryHtml({ id: "grossHourly", ...c.employees.grossHourly }, "2026-07", "openPayEmp");
-  assert.match(card, /נטו משוער לפי שעות/);
+  assert.match(card, /pec-warning/);
+  assert.equal(card.match(/₪/g).length, 1);
   assert.match(card, /לפי נטו משוער/);
-  assert.match(card, new RegExp("₪" + Math.round(expectedNet).toLocaleString("he-IL")));
+  assert.match(card, new RegExp("₪" + Math.round(expectedNet - 500 - 1010).toLocaleString("he-IL")));
   const netCard = c.payEmployeeSummaryHtml({ id: "netHourly", ...c.employees.netHourly }, "2026-07", "openPayEmp");
-  assert.match(netCard, /שכר נטו לפי שעות/);
+  assert.match(netCard, /נותר לתשלום/);
   assert.doesNotMatch(netCard, /לפי נטו משוער/);
 
   Object.assign(c, {
@@ -322,7 +323,7 @@ test("hourly gross employees owe the estimated net, while the 25% hakafa limit s
   assert.match(out, /היתרה מבוססת על נטו משוער/);
   assert.match(out, /<div class="nb-row"><span>ברוטו<\/span><span>₪4000<\/span>/);
   c.renderPayTeamSummary();
-  assert.match(el("payTeamSummary").innerHTML, /היתרה מבוססת על נטו משוער אחרי ניכויי חובה/);
+  assert.match(el("payTeamSummary").innerHTML, /לעובדים בשכר ברוטו מוצג נטו משוער/);
 });
 
 test("the employee detail page folds in the same employer cost estimate", () => {
@@ -372,4 +373,42 @@ test("the employee detail page folds in the same employer cost estimate", () => 
   c.shifts = {};
   c.renderPayDetail();
   assert.doesNotMatch(el("payBody").innerHTML, /עלות מעביד משוערת/);
+});
+
+test("the two headline amounts are pay before deductions and remaining pay, with agorot inside the breakdown", () => {
+  const { context: c, element: el } = harness();
+  c.employees = { fixedNet: c.employees.fixedNet };
+  c.paymentsSumFor = () => 120.35;
+  c.takingsSumFor = () => 20.25;
+  c.renderPayTeamSummary();
+  const summary = el("payTeamSummary");
+  const out = summary.innerHTML;
+  const visible = out.replace(/<details[\s\S]*?<\/details>/g, "");
+  assert.deepEqual(visible.match(/₪[\d,]+/g), ["₪9,000", "₪8,859"]);
+  assert.match(visible, /שכר לפני קיזוזים/);
+  assert.doesNotMatch(visible, /נטו משוער/);
+  assert.match(out, /<details class="ts-deductions">/);
+  assert.match(out, /−₪120\.35/);
+  assert.match(out, /−₪20\.25/);
+  assert.match(out, /₪8,859\.40/);
+  summary.querySelector = sel => sel === "details.ts-deductions[open]" ? {} : null;
+  c.renderPayTeamSummary();
+  assert.match(summary.innerHTML, /<details class="ts-deductions" open>/);
+  assert.doesNotMatch(summary.innerHTML, /<details class="ts-cost" open>/);
+});
+
+test("excess payments never reduce another worker's balance and warnings remain visible", () => {
+  const { context: c, element: el } = harness();
+  c.employees = { fixedNet: c.employees.fixedNet, netHourly: c.employees.netHourly };
+  addShifts(c, "netHourly", 2, 1);
+  c.paymentsSumFor = id => id === "netHourly" ? 120 : 0;
+  c.takingsSumFor = id => id === "netHourly" ? 40 : 0;
+  c.renderPayTeamSummary();
+  const out = el("payTeamSummary").innerHTML;
+  const headline = out.split("<details")[0];
+  assert.deepEqual(headline.match(/₪[\d,]+/g), ["₪9,100", "₪9,000"]);
+  assert.match(headline, /העודף/);
+  assert.match(headline, /חריגה בהקפות/);
+  assert.match(out, /\+₪60\.00/);
+  assert.match(c.payEmployeeSummaryHtml({id:"netHourly"}, "2026-07", "openPayEmp"), /שולם או נוכה ביתר/);
 });
