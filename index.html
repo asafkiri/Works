@@ -857,7 +857,7 @@
 <!-- ============================ מסך התחברות ============================ -->
 <div id="authScreen" class="auth-screen">
   <div class="auth-box">
-    <div class="logo"><span class="dot"></span> שעון נוכחות <span style="font-size:11px;color:var(--muted);font-weight:700">v102</span></div>
+    <div class="logo"><span class="dot"></span> שעון נוכחות <span style="font-size:11px;color:var(--muted);font-weight:700">v103</span></div>
     <p class="lead" id="authLead">התחברות לחשבון המנהל</p>
     <div id="authErr" class="err"></div>
 
@@ -882,7 +882,7 @@
 <!-- ============================ אפליקציה ============================ -->
 <div id="app" class="hidden">
   <div class="topbar">
-    <div class="brand"><span class="dot"></span> שעון נוכחות <span style="font-size:10px;color:var(--muted);font-weight:700">v102</span></div>
+    <div class="brand"><span class="dot"></span> שעון נוכחות <span style="font-size:10px;color:var(--muted);font-weight:700">v103</span></div>
     <div class="topbar-actions">
       <div class="seg" id="viewTabs">
         <button id="tabConsole" class="on" onclick="showView('console')">קונסולת מנהל</button>
@@ -2584,7 +2584,8 @@ function startDataListeners(){
   if(currentRole==="manager"){
     db.ref("shifts").on("value",    snap=>{ shifts    = snap.val() || {}; renderActive(); checkAutoClose(); });
     db.ref("recurringShifts").on("value", snap=>{ recurring = snap.val() || {}; if(currentView==="console") renderSchedule(); });
-    db.ref("oneTimeShifts").on("value",   snap=>{ oneTime   = snap.val() || {}; if(currentView==="console") renderSchedule(); cleanupPastOneTimes(); });
+    // הסידור השבועי משתמש גם במשמרות עבר. מסננים לפי תאריך רק בתצוגות הקרובות.
+    db.ref("oneTimeShifts").on("value", snap=>{ oneTime = snap.val() || {}; if(currentView==="console") renderSchedule(); });
   }
   // שתי ההגדרות נשמרות תחת הנתיב הקיים של הסגירה, שמורשה כבר בחוקי Firebase.
   // הפתיחה נמצאת ב-closingGrace.opening כדי ששמירה של צד אחד לא תדרוס את השני.
@@ -4104,15 +4105,6 @@ function renderEmployeeDashboard(){
   renderEmpLastShift();
 
   applyEmpDashNav();
-}
-
-// שומרים גם את סידור אתמול לצורך תזכורות יציאה מאוחרות וחציית חצות.
-function cleanupPastOneTimes(){
-  const cutoff=isoDate(addDaysDate(new Date(),-1));
-  Object.keys(oneTime).forEach(id=>{
-    const o=oneTime[id];
-    if(o && o.date && o.date < cutoff){ db.ref("oneTimeShifts/"+id).remove(); }
-  });
 }
 
 /* ============================================================
