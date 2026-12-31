@@ -22,7 +22,7 @@ const settle = async () => { for (let i = 0; i < 5; i++) await new Promise(r => 
 function fakeElement() {
   const classes = new Set();
   const el = {
-    textContent: "", offsetWidth: 0,
+    textContent: "", offsetWidth: 0, value: "", focus() {},
     classList: {
       add: c => classes.add(c), remove: c => classes.delete(c), contains: c => classes.has(c),
       toggle(c, on) { if (on) classes.add(c); else classes.delete(c); },
@@ -33,12 +33,19 @@ function fakeElement() {
 }
 
 // The shop terminal with two employees: דני is in an open shift, נועה is not.
-function terminal({ pins = { dani: "1234", noa: "5678" }, closingGrace = 0 } = {}) {
-  const now = Date.UTC(2026, 10, 30, 14, 0);
+function terminal({ pins = { dani: "1234", noa: "5678" }, closingGrace = 0,
+  now = new Date(2026, 10, 30, 14, 0).getTime() } = {}) {
   const elements = {}, dots = [0, 1, 2, 3].map(fakeElement), timers = [];
   const t = { now, writes: [], alerts: [], toasts: [], successes: [], resolved: [], modals: new Set() };
   const context = vm.createContext({
-    Date: { now: () => now }, TS: SERVER_TIME,
+    Date: class extends Date { static now() { return t.now; } }, TS: SERVER_TIME,
+    currentRole: "manager", currentView: "terminal", shopLoggingOut: false,
+    consoleUnlocked: false, pinConfig: "012345", consolePinLoaded: true, pendingPinTarget: null,
+    completeModeChange: () => assert.fail("one clock-in must not switch device mode"),
+    overviewEmployeesLoaded: true, overviewShiftsLoaded: true, overviewGraceLoaded: true,
+    recurringLoaded: true, oneTimeLoaded: true, clockServerOffset: 0,
+    recurring: { m: {employeeId:"noa", daysOfWeek:[1], startTime:"14:00", endTime:"18:00"} },
+    oneTime: {},
     employees: {
       dani: { name: "דני", active: true, openShiftId: "s1" },
       noa: { name: "נועה", active: true, openShiftId: null },
@@ -63,7 +70,7 @@ function terminal({ pins = { dani: "1234", noa: "5678" }, closingGrace = 0 } = {
     for (const part of parts) node = node[part] ??= {};
     if (value === null) delete node[leaf];
     else node[leaf] = (function resolve(v) {
-      if (v === SERVER_TIME) return now;
+      if (v === SERVER_TIME) return t.now;
       if (!v || typeof v !== "object") return v;
       return Object.fromEntries(Object.entries(v).filter(([, x]) => x !== null).map(([k, x]) => [k, resolve(x)]));
     })(value);
@@ -79,6 +86,14 @@ function terminal({ pins = { dani: "1234", noa: "5678" }, closingGrace = 0 } = {
     push() { const key = "new" + (++pushed); return { key, ...context.db.ref(target + "/" + key) }; },
   }) };
   vm.runInContext([
+    section("function pad(n)", "function fmtDate(ts)"),
+    section("function isoDate(d)", "function fmtIsoShort(s)"),
+    section("function addDaysDate(", "let weekStart ="),
+    section("function fromLocalInput(", "function toast("),
+    section("function shiftsForDate(", "function renderSchedWeek("),
+    section("function overviewDataReady()", "function startDataListeners()"),
+    section("function openPinModal(", "async function setPin()"),
+    section("function closingShiftOf(", "function inCurrentMonth("),
     section("// קוד החתמה לפי עובד", "let currentEmpId=null;"),
     section("const MIN_DEDUCT_MS =", "// שעות עבודה נטו במשמרת"),
     section("function onEmployeeTap(empId){", "/* ---------- מסך הצלחה אחרי החתמה (טרמינל) ---------- */"),
@@ -88,6 +103,7 @@ function terminal({ pins = { dani: "1234", noa: "5678" }, closingGrace = 0 } = {
     context, tap: id => context.onEmployeeTap(id),
     read: expression => vm.runInContext(expression, context),
     padOpen: () => t.modals.has("clockPadModal"),
+    approve(pin) { context.$("pinInput").value = pin; return context.submitPin(); },
     title: () => elements.padTitle.textContent, who: () => elements.padWho.textContent, error: () => elements.padErr.textContent,
     dotsOn: () => dots.filter(dot => dot.classList.contains("on")).length,
     // Types the digits, lets the pad check a full code, and waits for the save to be acknowledged.
@@ -202,6 +218,116 @@ test("starting a shift still asks for the code and opens one shift", async () =>
   assert.deepEqual(t.writes[1], { op: "update", path: "", value: { "shifts/new1/clockOut": SERVER_TIME, "employees/noa/openShiftId": null } });
 });
 
+test("early entry needs the employee code and then the current manager PIN for just this punch", async () => {
+  const t = terminal(), c = t.context;
+  c.recurring.m.startTime = "17:00";
+  t.tap("noa");
+  await t.type("9999");
+  assert.deepEqual([...t.modals], ["clockPadModal"]);
+  await t.type("5678");
+  assert.deepEqual([...t.modals], ["pinModal"]);
+  assert.equal(c.$("pinTitle").textContent, "כדי להיכנס דרוש קוד מנהל");
+  assert.match(c.$("pinDetail").textContent, /נועה.*17:00\n.*16:50/);
+  assert.equal(c.$("pinSubmit").textContent, "אישור כניסה");
+  assert.deepEqual(t.writes, []);
+  c.pinConfig = "098765"; // manager changed the code on another device
+  await t.approve("012345");
+  assert.equal(c.$("pinInput").value, "");
+  assert.ok(c.$("pinErr").classList.contains("show"));
+  assert.deepEqual(t.writes, []);
+  assert.deepEqual(t.resolved, []);
+  assert.deepEqual(t.successes, []);
+  t.now += 60000;
+  await Promise.all([t.approve("098765"), c.submitPin()]);
+  assert.equal(t.writes.length, 1);
+  assert.equal(c.shifts.new1.clockIn, t.now);
+  assert.deepEqual(t.resolved, [["noa", "in"]]);
+  assert.equal(t.modals.size, 0);
+  assert.equal(c.pendingPinTarget, null);
+  assert.equal(c.$("pinInput").value, "");
+  assert.equal(c.currentView, "terminal");
+  assert.equal(c.consoleUnlocked, false);
+  t.tap("noa");
+  await t.type("5678"); // normal clock-out even though the shift hasn't started
+  assert.equal(c.shifts.new1.clockOut, t.now);
+  t.tap("noa");
+  await t.type("5678");
+  assert.ok(t.modals.has("pinModal"), "no reusable unlock");
+});
+
+test("the 10 minute window includes its first instant and excludes the shift end", async () => {
+  const start = new Date(2026, 10, 30, 14).getTime();
+  for (const [delta, allowed] of [[-600001,false],[-600000,true],[-1,true],[0,true],[HOUR,true],[4*HOUR,false]]) {
+    const t = terminal({now: start + delta});
+    t.context.openingGraceMinFor = () => 5;
+    t.tap("noa");
+    await t.type("5678");
+    assert.equal(t.modals.has("pinModal"), !allowed, String(delta));
+    assert.equal(t.writes.length, Number(allowed));
+    if (allowed) assert.equal(t.context.shifts.new1.clockIn, t.now - 5*60000);
+  }
+});
+
+test("cancelled, missing and other employees' shifts don't grant entry, and cancel forgets the request", async () => {
+  const t = terminal(), c = t.context;
+  c.recurring.m.cancelledDates = {"2026-11-30":true};
+  c.oneTime.a = {employeeId:"dani",date:"2026-11-30",startTime:"12:00",endTime:"17:00"};
+  t.tap("noa");
+  await t.type("5678");
+  assert.match(c.$("pinDetail").textContent, /אין משמרת/);
+  c.closePinModal();
+  await t.approve("012345");
+  assert.deepEqual(t.writes, []);
+  c.recurring = {};
+  t.tap("noa");
+  await t.type("5678");
+  assert.ok(t.modals.has("pinModal"));
+  await t.approve("012345");
+  assert.equal(t.writes.length, 1);
+});
+
+test("one-time replacements, split shifts and midnight use the active or next interval", () => {
+  const c = terminal().context;
+  c.recurring.m.cancelledDates = {"2026-11-30":true};
+  c.oneTime = {
+    late:{employeeId:"noa",date:"2026-11-30",startTime:"17:00",endTime:"20:00"},
+    early:{employeeId:"noa",date:"2026-11-30",startTime:"08:00",endTime:"11:00"},
+    night:{employeeId:"noa",date:"2026-12-01",startTime:"00:05",endTime:"03:00"},
+    overnight:{employeeId:"noa",date:"2026-11-29",startTime:"23:00",endTime:"01:00"}
+  };
+  const reason = time => c.terminalEntryReason("noa", new Date("2026-11-30T"+time).getTime());
+  assert.equal(reason("00:45"), "");
+  assert.equal(reason("09:00"), "");
+  assert.match(reason("11:00"), /17:00/);
+  assert.match(reason("14:00"), /16:50/);
+  assert.equal(reason("16:50"), "");
+  assert.equal(reason("23:55"), "");
+});
+
+test("schedule readiness, clock offset, missing PIN and changes during approval cannot bypass the guard", async () => {
+  for (const setup of ["recurringLoaded=false", "oneTimeLoaded=false", "consolePinLoaded=false",
+    "overviewShiftsLoaded=false", "recurring={}; pinConfig=null"]) {
+    const t = terminal();
+    t.read(setup);
+    t.tap("noa");
+    await t.type("5678");
+    assert.equal(t.alerts.length, 1, setup);
+    assert.deepEqual(t.writes, []);
+  }
+  for (const change of ["dbConnected=false", "employees.noa.active=false", "currentView='console'",
+    "employees.noa.name='אחר'", "shifts.s2={employeeId:'noa', clockIn:1}", "pinConfig=null"]) {
+    const t = terminal();
+    t.context.clockServerOffset = -11*60000;
+    t.tap("noa");
+    await t.type("5678");
+    assert.ok(t.modals.has("pinModal"));
+    t.read(change);
+    await t.approve("012345");
+    assert.deepEqual(t.writes, [], change);
+    assert.equal(t.context.pendingPinTarget, null);
+  }
+});
+
 test("a tap during a break returns from the break and keeps the shift open", async () => {
   const t = terminal();
   t.context.shifts.s1.breaks = { b1: { start: t.now - 10 * 60000 } };
@@ -258,14 +384,14 @@ function overview() {
     openingGraceMinFor: () => 3, fmtTime: String,
     uiConfirm: async message => { t.confirmations.push(message); return true; },
   });
-  vm.runInContext(section("function closingShiftOf(", "function inCurrentMonth(") +
-    section("// 10א.", "// 10ב."), t.context);
+  vm.runInContext(section("// 10א.", "// 10ב."), t.context);
   t.context.renderOpenShifts = () => {};
   return t;
 }
 
 test("manager punches use the same time bonuses, break and notifications without the terminal PIN or overlay", async () => {
   const t = overview(), c = t.context;
+  c.recurring = {}; // manager can start an unscheduled shift without the terminal approval
   c.shifts.s1.breaks = { b: { start: t.now - HOUR } };
   await c.managerClock("noa");
   await c.managerClock("dani", "s1");

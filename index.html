@@ -579,6 +579,10 @@
   .modal .who{color:var(--muted);font-size:14px;margin:0 0 16px}
   .modal-actions{display:flex;gap:10px;margin-top:18px}
   .modal-actions .btn{flex:1}
+  #pinModal.clock-approval .modal{max-height:calc(100dvh - 36px);overflow-y:auto;text-align:center;padding:20px}
+  #pinModal.clock-approval h3{background:var(--live-bg);border:var(--ui-border);border-radius:var(--r);padding:14px 8px;margin-bottom:14px;color:#683c00;font-size:clamp(24px,7vw,30px);line-height:1.15;font-weight:900;text-wrap:balance}
+  #pinModal.clock-approval .who{white-space:pre-line;color:var(--ink);font-size:17px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+  #pinModal.clock-approval .btn,#pinModal.clock-approval .err{font-size:16px;padding-inline:8px}
 
   .config-banner{background:var(--live-bg);border:var(--ui-border);color:#8a5a08;border-radius:12px;padding:12px 14px;font-size:13.5px;margin:14px 16px 0;line-height:1.5}
   .config-banner code{background:#fbe6c2;padding:1px 5px;border-radius:5px;font-size:12.5px}
@@ -866,7 +870,7 @@
 <!-- ============================ מסך התחברות ============================ -->
 <div id="authScreen" class="auth-screen">
   <div class="auth-box">
-    <div class="logo"><span class="dot"></span> שעון נוכחות <span style="font-size:11px;color:var(--muted);font-weight:700">v107</span></div>
+    <div class="logo"><span class="dot"></span> שעון נוכחות <span style="font-size:11px;color:var(--muted);font-weight:700">v108</span></div>
     <p class="lead" id="authLead">התחברות לחשבון המנהל</p>
     <div id="authErr" class="err"></div>
 
@@ -891,7 +895,7 @@
 <!-- ============================ אפליקציה ============================ -->
 <div id="app" class="hidden">
   <div class="topbar">
-    <div class="brand"><span class="dot"></span> שעון נוכחות <span style="font-size:10px;color:var(--muted);font-weight:700">v107</span></div>
+    <div class="brand"><span class="dot"></span> שעון נוכחות <span style="font-size:10px;color:var(--muted);font-weight:700">v108</span></div>
     <div class="topbar-actions">
       <div class="seg" id="viewTabs">
         <button id="tabConsole" class="on" onclick="showView('console')">קונסולת מנהל</button>
@@ -1200,7 +1204,7 @@
 
         <div class="card">
           <h2>קוד מנהל</h2>
-          <p class="sub">כשמוגדר קוד מנהל, צריך להזין אותו במעבר ממכשיר מנהל למכשיר חנות ובחזרה.</p>
+          <p class="sub">קוד המנהל משמש למעבר בין מצבי המכשיר ולאישור כניסה במכשיר החנות יותר מ־10 דקות לפני המשמרת או בלי משמרת בסידור.</p>
           <div class="list-row">
             <div class="grow">
               <div class="nm-strong">קוד כניסה</div>
@@ -1692,16 +1696,16 @@
   </div>
 </div>
 
-<!-- ============================ מודאל: קוד מנהל למעבר בין מצבים ============================ -->
-<div id="pinModal" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+<!-- ============================ קוד מנהל למעבר בין מצבים או לאישור כניסה ============================ -->
+<div id="pinModal" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="pinTitle" aria-describedby="pinDetail">
   <div class="modal">
     <h3 id="pinTitle">מעבר בין מצבים</h3>
-    <p class="who">הזן את קוד המנהל כדי להמשיך.</p>
+    <p class="who" id="pinDetail">הזן את קוד המנהל כדי להמשיך.</p>
     <div id="pinErr" class="err" role="alert" style="margin-bottom:12px"></div>
     <input type="password" id="pinInput" aria-label="קוד מנהל" inputmode="numeric" autocomplete="off" placeholder="קוד" style="text-align:center;font-size:22px;letter-spacing:6px">
     <div class="modal-actions">
       <button class="btn line" onclick="closePinModal()">ביטול</button>
-      <button class="btn" onclick="submitPin()">אישור מעבר</button>
+      <button class="btn" id="pinSubmit" onclick="submitPin()">אישור מעבר</button>
     </div>
   </div>
 </div>
@@ -2077,7 +2081,7 @@ let pinConfig = null;        // קוד ה-PIN השמור (או null אם לא ה
 let openingGrace = null;     // תוספת פתיחה: {enabled, fromTimes, times(עד), minutes} או null
 let closingGrace = null;     // תוספת סגירה: {enabled, times(משעה), toTimes, minutes} או null
 let consoleUnlocked = false; // האם הקונסולה נפתחה בסשן הנוכחי
-let pendingPinTarget = null; // יעד המעבר הממתין לאישור בקוד המנהל
+let pendingPinTarget = null; // יעד מעבר (מחרוזת) או כניסה חד־פעמית של עובד (אובייקט)
 let consolePinLoaded = false; // מחכים להגדרות לפני שמחליטים אם נדרש קוד
 let consoleFolder = null;    // התיקייה הפתוחה בקונסולה (null = תפריט הבית)
 
@@ -2496,6 +2500,7 @@ if(auth){
         consolePinLoaded=false;
         consoleUnlocked=false;
         closePinModal(false);
+        closeClockPad();
         closeModal("deviceModal");
       }
       currentRole=null; currentEmpId=null;
@@ -2604,6 +2609,7 @@ function attachMyShiftListeners(id){
 let listenersStarted=false;
 // אין להציע פתיחה לפני שהתקבלו המשמרות והגדרות ההחתמה, גם אם העובדים כבר נטענו.
 let overviewEmployeesLoaded=false, overviewShiftsLoaded=false, overviewGraceLoaded=false;
+let recurringLoaded=false, oneTimeLoaded=false, clockServerOffset=0;
 function overviewDataReady(){
   return overviewEmployeesLoaded && overviewShiftsLoaded && overviewGraceLoaded && consolePinLoaded;
 }
@@ -2614,10 +2620,17 @@ function startDataListeners(){
   db.ref("employees").on("value", snap=>{ employees = snap.val() || {}; overviewEmployeesLoaded=true; renderActive(); if(currentRole==="manager") migrateToSecure(); });
   // משמרות וסידור מלאים - למנהל בלבד. עובד מאזין רק לשלו (attachMyShiftListeners)
   if(currentRole==="manager"){
+    db.ref(".info/serverTimeOffset").on("value", snap=>{ clockServerOffset=Number(snap.val())||0; });
     db.ref("shifts").on("value", snap=>{ shifts = snap.val() || {}; overviewShiftsLoaded=true; renderActive(); checkAutoClose(); });
-    db.ref("recurringShifts").on("value", snap=>{ recurring = snap.val() || {}; if(currentView==="console") renderSchedule(); });
+    db.ref("recurringShifts").on("value", snap=>{
+      recurring = snap.val() || {}; recurringLoaded=true;
+      if(currentView==="console") renderSchedule();
+    }, ()=>{ recurringLoaded=false; });
     // הסידור השבועי משתמש גם במשמרות עבר. מסננים לפי תאריך רק בתצוגות הקרובות.
-    db.ref("oneTimeShifts").on("value", snap=>{ oneTime = snap.val() || {}; if(currentView==="console") renderSchedule(); });
+    db.ref("oneTimeShifts").on("value", snap=>{
+      oneTime = snap.val() || {}; oneTimeLoaded=true;
+      if(currentView==="console") renderSchedule();
+    }, ()=>{ oneTimeLoaded=false; });
   }
   // שתי ההגדרות נשמרות תחת הנתיב הקיים של הסגירה, שמורשה כבר בחוקי Firebase.
   // הפתיחה נמצאת ב-closingGrace.opening כדי ששמירה של צד אחד לא תדרוס את השני.
@@ -2912,7 +2925,7 @@ async function resetTaxSettings(){
   db.ref("config/taxConfig").remove().then(()=>toast("אופס לברירת המחדל ✓")).catch(()=>toast("הפעולה נכשלה, נסה שוב"));
 }
 
-/* ---------- קוד מנהל למעבר בין מצבים ---------- */
+/* ---------- קוד מנהל למעבר בין מצבים או לאישור כניסה ---------- */
 function onConsolePin(snap){
   if(currentRole!=="manager") return;
   pinConfig=snap.val() || null;
@@ -2923,7 +2936,12 @@ function onConsolePin(snap){
 }
 function openPinModal(target){
   pendingPinTarget=target;
-  $("pinTitle").textContent=(target==="shop" || target==="terminal") ? "מעבר למכשיר חנות" : "מעבר למכשיר מנהל";
+  const entry=target.kind==="clockIn";
+  $("pinModal").classList.toggle("clock-approval",entry);
+  $("pinTitle").textContent=entry ? "כדי להיכנס דרוש קוד מנהל"
+    : (target==="shop" || target==="terminal") ? "מעבר למכשיר חנות" : "מעבר למכשיר מנהל";
+  $("pinDetail").textContent=entry ? target.name+" · "+target.reason : "הזן את קוד המנהל כדי להמשיך.";
+  $("pinSubmit").textContent=entry ? "אישור כניסה" : "אישור מעבר";
   $("pinInput").value="";
   $("pinErr").classList.remove("show");
   openModal("pinModal");
@@ -2940,6 +2958,10 @@ function closePinModal(cancelled=true){
 function submitPin(){
   const target=pendingPinTarget;
   if(!target || currentRole!=="manager" || shopLoggingOut || !consolePinLoaded) return;
+  if(target.kind==="clockIn" && !pinConfig){
+    closePinModal(false);
+    return explainMissingManagerPin();
+  }
   const entered=$("pinInput").value.trim();
   if(!entered || !pinConfig || entered!==String(pinConfig)){
     const e=$("pinErr"); e.textContent="קוד שגוי, נסה שוב."; e.classList.add("show");
@@ -2948,6 +2970,7 @@ function submitPin(){
     return;
   }
   closePinModal(false);
+  if(target.kind==="clockIn") return approveTerminalEntry(target);
   completeModeChange(target);
 }
 async function setPin(){
@@ -2959,7 +2982,7 @@ async function setPin(){
 }
 async function removePin(){
   if(!pinConfig){ toast("אין קוד מוגדר"); return; }
-  const ok=await uiConfirm("להסיר את קוד המנהל? המעבר בין מצב מנהל למצב חנות יתאפשר בלי קוד.", {danger:true, okText:"הסר"});
+  const ok=await uiConfirm("להסיר את קוד המנהל? המעבר בין המצבים יתאפשר בלי קוד. כניסה מוקדמת או ללא משמרת תתאפשר רק דרך סקירת המנהל.", {danger:true, okText:"הסר"});
   if(!ok) return;
   db.ref("secure/consolePin").remove().then(()=>toast("קוד ה-PIN הוסר"));
 }
@@ -4293,6 +4316,7 @@ let clockPadEmpId=null;
 let clockPadKind=null;   // 'in' = התחלת משמרת, 'out' = סיום משמרת
 let clockPadBuf="";
 function openClockPad(empId, kind){
+  if(pendingPinTarget) return;
   const e=employees[empId]; if(!e) return;
   const isOut = kind==='out';
   if(!clockPinOf(empId)){
@@ -4336,7 +4360,7 @@ function verifyClockPin(){
     const id=clockPadEmpId, kind=clockPadKind;
     closeClockPad();
     if(kind==='out') clockOut(id);
-    else if(kind==='in') clockIn(id);
+    else if(kind==='in') requestTerminalEntry(id);
   } else {
     vibrate([40,40,40]);
     $("padErr").textContent="קוד שגוי, נסה שוב";
@@ -4345,6 +4369,65 @@ function verifyClockPin(){
     const m=$("clockPadModal").querySelector(".modal");
     if(m){ m.classList.remove("pad-shake"); void m.offsetWidth; m.classList.add("pad-shake"); }
   }
+}
+
+// רק כניסות במכשיר החנות עוברות כאן. בסקירת המנהל אפשר לפתוח משמרת ישירות.
+const ENTRY_WINDOW_MS=10*60000;
+function terminalEntryReason(empId,now){
+  const today=new Date(now);
+  let next=Infinity;
+  // בודקים גם משמרת לילה מאתמול וחלון כניסה למשמרת שמתחילה מיד אחרי חצות.
+  for(const day of [-1,0,1]){
+    const date=addDaysDate(today,day), iso=isoDate(date);
+    for(const s of shiftsForDate(iso)){
+      if(s.employeeId!==empId || s.cancelled) continue;
+      const start=fromLocalInput(iso+"T"+s.startTime);
+      const endDate=hhmmToMin(s.endTime)<=hhmmToMin(s.startTime) ? isoDate(addDaysDate(date,1)) : iso;
+      const end=fromLocalInput(endDate+"T"+s.endTime);
+      if(now>=start-ENTRY_WINDOW_MS && now<end) return "";
+      if(day===0 && start>now) next=Math.min(next,start);
+    }
+  }
+  if(!Number.isFinite(next)) return "אין משמרת בסידור לשעה זו";
+  return "המשמרת מתחילה ב־"+fmtTime(next)+"\nכניסה בלי קוד מנהל מ־"+fmtTime(next-ENTRY_WINDOW_MS);
+}
+
+function terminalEntryReady(empId){
+  if(currentRole!=="manager" || currentView!=="terminal" || shopLoggingOut || pendingPinTarget) return false;
+  if(!dbConnected || !overviewDataReady() || !recurringLoaded || !oneTimeLoaded){
+    uiAlert("יש להמתין לחיבור ולטעינת סידור העבודה ולנסות שוב.", "הכניסה לא נרשמה");
+    return false;
+  }
+  const emp=employees[empId];
+  if(!emp || emp.active===false || closingShiftOf(empId)){
+    toast("נתוני העובד השתנו. יש לבדוק שוב את המשמרת.");
+    return false;
+  }
+  return true;
+}
+
+function explainMissingManagerPin(){
+  uiAlert("עדיין לא הוגדר קוד מנהל. המנהל יכול לפתוח את המשמרת ממסך הסקירה.", "כדי להיכנס דרוש קוד מנהל");
+}
+
+function requestTerminalEntry(empId){
+  if(!terminalEntryReady(empId)) return;
+  // תיקון קישור למשמרת שכבר פתוחה אינו כניסה חדשה.
+  if(findOpenShiftId(empId)) return clockIn(empId);
+  const reason=terminalEntryReason(empId,Date.now()+clockServerOffset);
+  if(!reason) return clockIn(empId);
+  if(!pinConfig) return explainMissingManagerPin();
+  openPinModal({kind:"clockIn",empId,name:employees[empId].name,reason});
+}
+
+function approveTerminalEntry({empId,name}){
+  // האישור נצרך לפני הכתיבה ואינו פותח את מסך הניהול.
+  if(!terminalEntryReady(empId)) return;
+  if(employees[empId].name!==name || findOpenShiftId(empId)){
+    toast("נתוני המשמרת השתנו. יש לבדוק שוב את המשמרת.");
+    return;
+  }
+  return clockIn(empId);
 }
 
 // איתור משמרת פתוחה קיימת של עובד — סריקה בכל המשמרות, כולל "יתומות" ללא קישור
