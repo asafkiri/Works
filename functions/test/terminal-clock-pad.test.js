@@ -248,3 +248,96 @@ test("the page has no way to end a shift on the terminal other than the code pad
   const verify = section("function verifyClockPin(){", "// איתור משמרת פתוחה קיימת של עובד");
   assert.ok(verify.indexOf("clockPadBuf===String(clockPinOf(clockPadEmpId))") < verify.indexOf("clockOut(id)"), "the exit runs only after the code matched");
 });
+
+function overview() {
+  const t = terminal({ pins: {}, closingGrace: 10 });
+  t.confirmations = [];
+  Object.assign(t.context, {
+    currentRole: "manager", currentView: "console", consoleFolder: "overview",
+    pinConfig: "4321", consoleUnlocked: true, overviewDataReady: () => true,
+    openingGraceMinFor: () => 3, fmtTime: String,
+    uiConfirm: async message => { t.confirmations.push(message); return true; },
+  });
+  vm.runInContext(section("function closingShiftOf(", "function inCurrentMonth(") +
+    section("// 10א.", "// 10ב."), t.context);
+  t.context.renderOpenShifts = () => {};
+  return t;
+}
+
+test("manager punches use the same time bonuses, break and notifications without the terminal PIN or overlay", async () => {
+  const t = overview(), c = t.context;
+  c.shifts.s1.breaks = { b: { start: t.now - HOUR } };
+  await c.managerClock("noa");
+  await c.managerClock("dani", "s1");
+  assert.match(t.confirmations[0], /נועה/);
+  assert.match(t.confirmations[1], /דני/);
+  assert.equal(t.writes.length, 2);
+  assert.equal(c.employees.noa.openShiftId, "new1");
+  assert.equal(c.shifts.new1.employeeId, "noa");
+  assert.equal(c.shifts.new1.clockIn, t.now - 3 * 60000);
+  assert.equal(c.shifts.new1.openingGraceMin, 3);
+  assert.deepEqual(t.writes[1], { op: "update", path: "", value: {
+    "shifts/s1/clockOut": t.now + 10 * 60000, "shifts/s1/closingGraceMin": 10,
+    "shifts/s1/breaks/b/end": SERVER_TIME, "employees/dani/openShiftId": null,
+  } });
+  assert.deepEqual(t.resolved, [["noa", "in"], ["dani", "out"]]);
+  assert.equal(t.padOpen(), false);
+  assert.deepEqual(t.successes, []);
+});
+
+test("manager punches require confirmation, a connected unlocked manager overview and loaded data", async () => {
+  for (const setup of [
+    "uiConfirm = async () => false", "currentRole = 'employee'", "currentView = 'terminal'",
+    "consoleFolder = null", "consoleUnlocked = false", "dbConnected = false", "overviewDataReady = () => false",
+  ]) {
+    const t = overview();
+    t.read(setup);
+    await t.context.managerClock("noa");
+    await t.context.managerClock("dani", "s1");
+    assert.deepEqual(t.writes, [], setup);
+  }
+});
+
+test("manager cannot start a duplicate shift, include inactive staff or interrupt paid closing time", async () => {
+  const t = overview(), c = t.context;
+  await c.managerClock("dani");
+  delete c.employees.dani.openShiftId;
+  await c.managerClock("dani"); // unlinked open shift
+  c.employees.noa.active = false;
+  await c.managerClock("noa");
+  c.employees.noa.active = true;
+  c.shifts.recent = {employeeId: "noa", clockIn: t.now - HOUR, clockOut: t.now + 60000, closingGraceMin: 1};
+  await c.managerClock("noa");
+  assert.deepEqual(t.writes, []);
+});
+
+test("a second manager tap cannot write while a punch is waiting for the server", async () => {
+  const t = overview(), c = t.context;
+  let acknowledge;
+  const ack = new Promise(resolve => { acknowledge = resolve; });
+  c.db.ref = () => ({ update: patch => { t.writes.push(patch); return ack; } });
+  const pending = c.managerClock("dani", "s1");
+  await settle();
+  assert.deepEqual(t.toasts, []);
+  const second = c.managerClock("dani", "s1");
+  await settle();
+  acknowledge();
+  await Promise.all([pending, second]);
+  assert.equal(t.writes.length, 1);
+  assert.equal(t.toasts.length, 1);
+});
+
+test("confirmation cannot close a replacement shift or authorize a new punch after leaving manager mode", async () => {
+  const t = overview(), c = t.context;
+  c.uiConfirm = async () => {
+    c.shifts.s1.clockOut = t.now - HOUR;
+    c.shifts.s2 = { employeeId: "dani", clockIn: t.now - 60000 };
+    c.employees.dani.openShiftId = "s2";
+    return true;
+  };
+  await c.managerClock("dani", "s1");
+  assert.equal(c.employees.dani.openShiftId, "s2");
+  c.uiConfirm = async () => { c.currentRole = "employee"; return true; };
+  await c.managerClock("noa");
+  assert.deepEqual(t.writes, []);
+});

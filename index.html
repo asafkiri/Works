@@ -502,6 +502,18 @@
   /* משמרת שנסגרה אוטומטית - בעיה שצריך לתקן */
   .shift-card.problem{border:2px solid #dc2626;background:#fef2f2;box-shadow:0 0 0 3px rgba(220,38,38,.10)}
   .shift-card .shift-problem{margin-top:8px;background:#dc2626;color:#fff;font-weight:800;font-size:13.5px;border-radius:10px;padding:9px 12px;line-height:1.45}
+  #screen-overview .shift-card{border:2px solid #000;margin-bottom:12px}
+  #screen-overview .shift-card:last-child{margin-bottom:0}
+  #screen-overview .nm-strong{overflow-wrap:anywhere}
+  .overview-start,.overview-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .overview-start{margin-bottom:16px}
+  .overview-start select{flex:1;min-width:120px;font-size:16px;min-height:44px}
+  .overview-start .btn,.overview-actions .btn{min-height:44px;padding:10px 14px}
+  .overview-actions{margin-top:12px}
+  .overview-actions .btn{flex:1 1 auto}
+  .overview-actions .end-shift{background:#233d60}
+  #openShifts{margin-top:12px}
+  #overviewStatus:not(:empty){margin:-4px 0 14px;font-size:14px;color:var(--ink-soft)}
   .fb-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
   .fb-row input{flex:1;min-width:160px}
   .fb-row textarea{flex:1 1 100%;min-height:72px;resize:vertical;line-height:1.45}
@@ -857,7 +869,7 @@
 <!-- ============================ מסך התחברות ============================ -->
 <div id="authScreen" class="auth-screen">
   <div class="auth-box">
-    <div class="logo"><span class="dot"></span> שעון נוכחות <span style="font-size:11px;color:var(--muted);font-weight:700">v104</span></div>
+    <div class="logo"><span class="dot"></span> שעון נוכחות <span style="font-size:11px;color:var(--muted);font-weight:700">v105</span></div>
     <p class="lead" id="authLead">התחברות לחשבון המנהל</p>
     <div id="authErr" class="err"></div>
 
@@ -882,7 +894,7 @@
 <!-- ============================ אפליקציה ============================ -->
 <div id="app" class="hidden">
   <div class="topbar">
-    <div class="brand"><span class="dot"></span> שעון נוכחות <span style="font-size:10px;color:var(--muted);font-weight:700">v104</span></div>
+    <div class="brand"><span class="dot"></span> שעון נוכחות <span style="font-size:10px;color:var(--muted);font-weight:700">v105</span></div>
     <div class="topbar-actions">
       <div class="seg" id="viewTabs">
         <button id="tabConsole" class="on" onclick="showView('console')">קונסולת מנהל</button>
@@ -961,14 +973,18 @@
       <div class="screen-head"><button class="back-btn" onclick="backToHome()">→ חזרה</button><h1 class="screen-title">📊 סקירת נוכחות</h1></div>
 
       <div class="card">
+        <div class="overview-start">
+          <select id="overviewEmployee" aria-label="בחירת עובד לפתיחת משמרת" onchange="$('overviewStart').disabled=!this.value" disabled></select>
+          <button type="button" id="overviewStart" class="btn" onclick="managerClock($('overviewEmployee').value)" disabled>פתח משמרת</button>
+        </div>
+        <div id="overviewStatus" role="status"></div>
         <h2>כרגע במשמרת</h2>
-        <p class="sub">עובדים שהחתימו כניסה ועדיין לא יצאו</p>
         <div id="openShifts"></div>
       </div>
 
       <div class="card">
         <h2>משמרות אחרונות</h2>
-        <p class="sub">אפשר לערוך כניסה/יציאה בכל משמרת (תיקון לפי החלטת המנהל) ולהוסיף משוב לעובד.</p>
+        <p class="sub">אפשר לערוך שעות גם במהלך המשמרת וגם אחריה, ולהוסיף משוב לעובד.</p>
         <div id="shiftList"></div>
       </div>
     </div>
@@ -2576,14 +2592,19 @@ function attachMyShiftListeners(id){
 }
 
 let listenersStarted=false;
+// אין להציע פתיחה לפני שהתקבלו המשמרות והגדרות ההחתמה, גם אם העובדים כבר נטענו.
+let overviewEmployeesLoaded=false, overviewShiftsLoaded=false, overviewGraceLoaded=false, overviewPinLoaded=false;
+function overviewDataReady(){
+  return overviewEmployeesLoaded && overviewShiftsLoaded && overviewGraceLoaded && overviewPinLoaded;
+}
 function startDataListeners(){
   if(listenersStarted) return; listenersStarted=true;
   // מעקב חיבור ל-Firebase: מפעיל את הבאנר בטרמינל וחוסם החתמות בניתוק
-  db.ref(".info/connected").on("value", snap=>{ dbConnected=(snap.val()===true); updateConnBanner(); });
-  db.ref("employees").on("value", snap=>{ employees = snap.val() || {}; renderActive(); if(currentRole==="manager") migrateToSecure(); });
+  db.ref(".info/connected").on("value", snap=>{ dbConnected=(snap.val()===true); updateConnBanner(); renderOpenShifts(); });
+  db.ref("employees").on("value", snap=>{ employees = snap.val() || {}; overviewEmployeesLoaded=true; renderActive(); if(currentRole==="manager") migrateToSecure(); });
   // משמרות וסידור מלאים - למנהל בלבד. עובד מאזין רק לשלו (attachMyShiftListeners)
   if(currentRole==="manager"){
-    db.ref("shifts").on("value",    snap=>{ shifts    = snap.val() || {}; renderActive(); checkAutoClose(); });
+    db.ref("shifts").on("value", snap=>{ shifts = snap.val() || {}; overviewShiftsLoaded=true; renderActive(); checkAutoClose(); });
     db.ref("recurringShifts").on("value", snap=>{ recurring = snap.val() || {}; if(currentView==="console") renderSchedule(); });
     // הסידור השבועי משתמש גם במשמרות עבר. מסננים לפי תאריך רק בתצוגות הקרובות.
     db.ref("oneTimeShifts").on("value", snap=>{ oneTime = snap.val() || {}; if(currentView==="console") renderSchedule(); });
@@ -2599,6 +2620,8 @@ function startDataListeners(){
     const closingChanged=JSON.stringify(closingGrace)!==JSON.stringify(nextClosing);
     openingGrace=nextOpening;
     closingGrace=nextClosing;
+    overviewGraceLoaded=true;
+    renderOpenShifts();
     if(currentView==="console" && consoleFolder==="settings"){
       if(openingChanged) renderOpeningGrace();
       if(closingChanged) renderClosingGrace();
@@ -2612,9 +2635,11 @@ function startDataListeners(){
     // הצומת המאובטח: קוד קונסולה, תעריפים וקודי החתמה — קריאים רק למנהל
     db.ref("secure/consolePin").on("value", snap=>{
       pinConfig = snap.val() || null;
+      overviewPinLoaded=true;
       if(currentView==="console") renderPinStatus();
       // נעילה בטעינה: אם הוגדר PIN ועדיין לא נפתח בסשן - מפנים לטרמינל
       if(pinConfig && !consoleUnlocked && currentView==="console"){ applyView("terminal"); }
+      renderOpenShifts();
     });
     db.ref("secure/rates").on("value", snap=>{ secureRates = snap.val()||{}; renderActive(); });
     db.ref("secure/clockPins").on("value", snap=>{ secureClockPins = snap.val()||{}; renderActive(); });
@@ -4216,7 +4241,7 @@ let _pendingTimer=null;
 function commitClock(updates, onOk){
   clearTimeout(_pendingTimer);
   _pendingTimer=setTimeout(()=>{ $("clockPending").classList.add("show"); }, 4000);
-  db.ref().update(updates)
+  return db.ref().update(updates)
     .then(()=>{
       clearTimeout(_pendingTimer);
       $("clockPending").classList.remove("show");
@@ -4296,7 +4321,7 @@ function findOpenShiftId(empId){
   return found;
 }
 
-function clockIn(empId){
+function clockIn(empId, onSuccess=showClockSuccess){
   const name = employees[empId] ? employees[empId].name : "";
   // הגנה מכפילות: אם כבר קיימת משמרת פתוחה לעובד (גם יתומה) —
   // מתקנים את הקישור אליה במקום לפתוח משמרת שנייה במקביל.
@@ -4325,8 +4350,8 @@ function clockIn(empId){
   updates["shifts/"+ref.key] = shiftData;
   updates["employees/"+empId+"/openShiftId"] = ref.key;
   // כתיבה אטומית אחת, עם אישור שרת אמיתי לפני מסך ההצלחה
-  commitClock(updates, ()=>{
-    showClockSuccess({name, kind:'in', timeMs:finalIn, openingGraceMin:graceMin});
+  return commitClock(updates, ()=>{
+    onSuccess({name, kind:'in', timeMs:finalIn, openingGraceMin:graceMin});
     if(window.ShopNotifications) ShopNotifications.resolved(empId,"in").catch(()=>{});
   });
 }
@@ -4335,10 +4360,15 @@ function clockIn(empId){
 // אין בטרמינל דרך אחרת לסגור משמרת.
 function clockOut(empId){
   const emp = employees[empId]; if(!emp) return;
-  const shiftId = emp.openShiftId;
+  return finishShiftNow(empId, emp.openShiftId, showClockSuccess);
+}
+
+// הטרמינל והסקירה משתמשים באותה כתיבה, כולל סיום הפסקה ותוספת זמן סגירה.
+function finishShiftNow(empId, shiftId, onSuccess){
+  const emp = employees[empId]; if(!emp) return;
   const os    = shiftId ? shifts[shiftId] : null;
   // המשמרת נסגרה בזמן שהמקלדת הייתה פתוחה (מכשיר אחר / סגירה אוטומטית) — לא דורסים את היציאה שנשמרה
-  if(!os || os.clockOut){ toast(emp.name+" כבר לא במשמרת"); return; }
+  if(!os || os.employeeId!==empId || os.clockOut){ toast(emp.name+" כבר לא במשמרת"); return; }
   const name  = emp.name;
   const cin   = os.clockIn;
   const outMs = Date.now();
@@ -4354,10 +4384,10 @@ function clockOut(empId){
   updates["shifts/"+shiftId+"/clockOut"] = graceMin>0 ? finalOut : TS;
   if(graceMin>0) updates["shifts/"+shiftId+"/closingGraceMin"] = graceMin;
   if(openBrk) updates["shifts/"+shiftId+"/breaks/"+openBrk.id+"/end"] = TS;
-  updates["employees/"+empId+"/openShiftId"] = null;
+  if(emp.openShiftId===shiftId) updates["employees/"+empId+"/openShiftId"] = null;
   // כתיבה אטומית אחת, עם אישור שרת אמיתי לפני מסך ההצלחה והספירה
-  commitClock(updates, ()=>{
-    showClockSuccess({name, kind:'out', timeMs:finalOut, hours:hrs, graceMin});
+  return commitClock(updates, ()=>{
+    onSuccess({name, kind:'out', timeMs:finalOut, hours:hrs, graceMin});
     if(window.ShopNotifications) ShopNotifications.resolved(empId,"out").catch(()=>{});
   });
 }
@@ -4555,21 +4585,100 @@ function renderOverviewNoteBadge(){
 }
 
 // 10א. כרגע במשמרת
+let managerClockPending=false;
+function inManagerOverview(){
+  return currentRole==="manager" && currentView==="console" && consoleFolder==="overview" && (!pinConfig || consoleUnlocked);
+}
+
 function renderOpenShifts(){
-  const box=$("openShifts");
-  const open=Object.keys(employees)
-    .filter(id=>employees[id].openShiftId)
-    .map(id=>({id, e:employees[id], s:shifts[employees[id].openShiftId]}))
-    .filter(x=>x.s && !x.s.clockOut); // מצביע תקוע על משמרת סגורה לא נחשב "במשמרת"
-  if(open.length===0){ box.innerHTML='<div class="empty">אף אחד לא במשמרת כרגע.</div>'; return; }
-  box.innerHTML = open.map(x=>{
-    const dur = fmtHours(hoursBetween(x.s.clockIn, Date.now()));
-    return `<div class="list-row">
-      <span class="pill live"><span class="blip" style="width:7px;height:7px;border-radius:50%;background:#e8a317;display:inline-block"></span> במשמרת</span>
-      <div class="grow"><div class="nm-strong">${esc(x.e.name)}</div>
-      <div class="meta">נכנס/ה ${fmtTime(x.s.clockIn)} · כבר ${dur}</div></div>
+  if(!inManagerOverview()) return;
+  const box=$("openShifts"), picker=$("overviewEmployee"), start=$("overviewStart");
+  const ready=overviewDataReady(), disabled=!ready || !dbConnected || managerClockPending;
+  const selected=picker.value;
+  const open=[], occupied=new Set(), closing=[];
+  const now=Date.now();
+  // גם משמרת שאיבדה את הקישור מעמוד העובד צריכה להופיע ולהיחסם לפתיחה נוספת.
+  for(const [id,s] of Object.entries(shifts)){
+    if(!s || !s.clockIn || !employees[s.employeeId]) continue;
+    if(!s.clockOut){
+      open.push({id,s});
+      occupied.add(s.employeeId);
+    } else if(s.closingGraceMin && s.clockOut>now){
+      closing.push(s);
+      occupied.add(s.employeeId);
+    }
+  }
+  const available=Object.keys(employees)
+    .filter(id=>employees[id].active!==false && !occupied.has(id))
+    .sort((a,b)=>byNameHe(employees[a],employees[b]));
+  const label=!ready?"טוען נתונים…":available.length?"בחירת עובד":"אין עובדים זמינים";
+  picker.innerHTML=`<option value="">${label}</option>` + (ready ? available.map(id=>
+    `<option value="${esc(id)}">${esc(employees[id].name)}</option>`).join("") : "");
+  if(available.includes(selected)) picker.value=selected;
+  picker.disabled=disabled || !available.length;
+  start.disabled=picker.disabled || !picker.value;
+  $("overviewStatus").innerHTML=managerClockPending ? "שומר את ההחתמה…" :
+    !dbConnected ? "אין חיבור. פתיחה וסגירה יתאפשרו כשהחיבור יחזור." :
+    closing.map(s=>`<div>${esc(employees[s.employeeId].name)} · זמן סגירה בתשלום · נותרו <bdi class="count-down" aria-live="off" data-until="${s.clockOut}">${fmtCountdown(s.clockOut-now)}</bdi></div>`).join("");
+  if(!ready){ box.innerHTML=""; return; }
+  if(!open.length){ box.innerHTML='<div class="empty">אף אחד לא במשמרת כרגע.</div>'; return; }
+  box.innerHTML=open.map(({id,s})=>{
+    const name=esc(employees[s.employeeId].name);
+    return `<div class="shift-card">
+      <div class="head">
+        <span class="nm-strong">${name}</span>
+        <span class="pill live">${currentBreakOf(s)?"בהפסקה":"במשמרת"}</span>
+      </div>
+      <div class="times">כניסה <bdi>${fmtTime(s.clockIn)}</bdi> · זמן במשמרת <bdi class="live-timer" data-since="${s.clockIn}">${fmtDurationLive(now-s.clockIn)}</bdi></div>
+      <div class="overview-actions" role="group" aria-label="משמרת של ${name}" data-shift="${esc(id)}" data-employee="${esc(s.employeeId)}">
+        <button type="button" class="btn end-shift" onclick="managerClock(this.parentNode.dataset.employee,this.parentNode.dataset.shift)" ${disabled?"disabled":""}>סגור משמרת</button>
+        <button type="button" class="btn line" onclick="openEditShift(this.parentNode.dataset.shift)">ערוך שעות</button>
+      </div>
     </div>`;
   }).join("");
+}
+
+async function managerClock(empId, shiftId=null){
+  if(managerClockPending || !inManagerOverview()) return;
+  const emp=employees[empId];
+  if(!emp) return;
+  const name=emp.name, linked=emp.openShiftId, entry=shiftId && shifts[shiftId]?.clockIn;
+  // בזמן האישור ייתכן שהעובד כבר החתים בטרמינל או שהמשמרת נסגרה אוטומטית.
+  function stillValid(){
+    if(!inManagerOverview()) return false;
+    if(!dbConnected || !overviewDataReady()){
+      uiAlert("יש להמתין לחיבור ולטעינת נתוני הנוכחות.");
+      return false;
+    }
+    const e=employees[empId], s=shiftId && shifts[shiftId];
+    const sameEmployee=e && e.name===name && e.openShiftId===linked;
+    const canPunch=shiftId
+      ? s && s.employeeId===empId && entry && s.clockIn===entry && !s.clockOut
+      : e && e.active!==false && !findOpenShiftId(empId) && !closingShiftOf(empId);
+    if(sameEmployee && canPunch) return true;
+    toast("נתוני המשמרת השתנו. יש לבדוק שוב את הסקירה.");
+    return false;
+  }
+  if(!stillValid()) return;
+  let question=shiftId ? "לסגור עכשיו את המשמרת של "+name+"?\nכניסה בשעה "+fmtTime(entry)
+    : "לפתוח עכשיו משמרת עבור "+name+"?";
+  if(shiftId && currentBreakOf(shifts[shiftId])) question+="\nגם ההפסקה תסתיים עכשיו.";
+  const extra=shiftId ? closingGraceMinFor(Date.now()) : openingGraceMinFor(Date.now());
+  if(extra) question+="\nלפי ההגדרות יתווספו "+extra+" דקות בתשלום.";
+  const ok=await uiConfirm(question, {
+    title:shiftId?"סגירת משמרת":"פתיחת משמרת", okText:shiftId?"סגור משמרת":"פתח משמרת"
+  });
+  if(!ok || managerClockPending || !stillValid()) return;
+  managerClockPending=true;
+  renderOpenShifts();
+  const done=({timeMs})=>toast(name+" · "+(shiftId?"המשמרת נסגרה":"המשמרת נפתחה")+" ב־"+fmtTime(timeMs)+" ✓");
+  try{
+    if(shiftId) await finishShiftNow(empId,shiftId,done);
+    else await clockIn(empId,done);
+  }finally{
+    managerClockPending=false;
+    renderOpenShifts();
+  }
 }
 
 // 10ב. רשימת עובדים + שכר החודש
@@ -7254,7 +7363,7 @@ if(!firebaseReady){ $("configBanner")?.classList.remove("hidden"); }
    17. תזכורות החתמה בפוש (v61)
    ------------------------------------------------------------
    העיקרון: פונקציית ענן רצה כל דקה ושולחת התראה לעובד בדיוק
-   בשעת הכניסה/היציאה שבסידור. ההחתמה עצמה נשארת בטרמינל בלבד —
+   בשעת הכניסה/היציאה שבסידור. ההחתמה מתבצעת בטרמינל או בסקירת המנהל —
    ההתראה היא תזכורת: "ביצעתי" סוגר אותה, או סנוז 5–60 דקות.
    נתיבים חדשים ב-RTDB:
      pushTokens/{empId}/{key} = {token, ua, updatedAt}
